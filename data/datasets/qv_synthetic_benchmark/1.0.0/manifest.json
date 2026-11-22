@@ -1,0 +1,768 @@
+{
+  "dataset_name": "qv_synthetic_benchmark",
+  "version": "1.0.0",
+  "description": "Algorithmic multi-class calibration benchmark for authentic, manipulated, and AI-generated media",
+  "created_at": "2026-11-08T11:25:15.055295+00:00",
+  "total_items": 36,
+  "class_distribution": {
+    "ai_generated": 12,
+    "authentic": 12,
+    "manipulated": 12
+  },
+  "media_type_distribution": {
+    "image": 36
+  },
+  "unique_sources_count": 6,
+  "duplicate_count": 0,
+  "items": [
+    {
+      "item_id": "item-0bc0a4d84e110830",
+      "relative_path": "ai_generated/subj_01/ai_generated_subj_01_sample_000.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_01",
+      "sha256": "0bc0a4d84e110830f2c8701bc63efe4975869ed276587002ab0051df56b2dbd9",
+      "file_size_bytes": 125267,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-9bee53bfb99aee1d",
+      "relative_path": "ai_generated/subj_01/ai_generated_subj_01_sample_006.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_01",
+      "sha256": "9bee53bfb99aee1da28e7f3f7ecdee7f0835d9f4af8115fe8113ef02c81f346e",
+      "file_size_bytes": 129019,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-cec9d9eb98fc282a",
+      "relative_path": "ai_generated/subj_02/ai_generated_subj_02_sample_001.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_02",
+      "sha256": "cec9d9eb98fc282a0547dbef3974d34c0e05ce8680092aa3db909d17aedde0d6",
+      "file_size_bytes": 130338,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-ea464319e9d5fa97",
+      "relative_path": "ai_generated/subj_02/ai_generated_subj_02_sample_007.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_02",
+      "sha256": "ea464319e9d5fa979d81bc28173544b393e90c66e48380bbe82789071fe1593d",
+      "file_size_bytes": 133002,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-ebf28539df59f001",
+      "relative_path": "ai_generated/subj_03/ai_generated_subj_03_sample_002.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_03",
+      "sha256": "ebf28539df59f0019432af779156c656ba34771080ef56dc7baf552346e56797",
+      "file_size_bytes": 132507,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-829f45a6d41482ec",
+      "relative_path": "ai_generated/subj_03/ai_generated_subj_03_sample_008.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_03",
+      "sha256": "829f45a6d41482ec9e5efff2fe6bc6000c5cce63b6ae7888689e3d4c77053fa6",
+      "file_size_bytes": 123586,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-60e220c0be1082de",
+      "relative_path": "ai_generated/subj_04/ai_generated_subj_04_sample_003.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_04",
+      "sha256": "60e220c0be1082deea42f49cf03c83505945d37fd3cb3c7a7ceae18535725df2",
+      "file_size_bytes": 122268,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-4879672904f14951",
+      "relative_path": "ai_generated/subj_04/ai_generated_subj_04_sample_009.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_04",
+      "sha256": "4879672904f149516b1563f274e8db219414ddb4beb2569a58ae7f17e08b2caa",
+      "file_size_bytes": 127784,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-1148514ed0927e80",
+      "relative_path": "ai_generated/subj_05/ai_generated_subj_05_sample_004.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_05",
+      "sha256": "1148514ed0927e8064c10c9e62e439f150b16721f8ff246e30408d3fc21d3e2a",
+      "file_size_bytes": 130706,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-bb4d210460d1752a",
+      "relative_path": "ai_generated/subj_05/ai_generated_subj_05_sample_010.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_05",
+      "sha256": "bb4d210460d1752affea1bdcc682013faab50da3a3f88633d2614a846ab04ed1",
+      "file_size_bytes": 133075,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-df431f075a6a08ba",
+      "relative_path": "ai_generated/subj_06/ai_generated_subj_06_sample_005.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_06",
+      "sha256": "df431f075a6a08bac1cde57660a70dd10cc6c6f9ae170a8c3e8cdc41ad92db88",
+      "file_size_bytes": 133040,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-1689dbdef318f21a",
+      "relative_path": "ai_generated/subj_06/ai_generated_subj_06_sample_011.png",
+      "media_type": "image",
+      "label": "ai_generated",
+      "source_id": "subj_06",
+      "sha256": "1689dbdef318f21a39ba4218439d6e9390bdcc9bf82a109dc4289386ba9d36f7",
+      "file_size_bytes": 132968,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-0f10462763b59a20",
+      "relative_path": "authentic/subj_01/authentic_subj_01_sample_000.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_01",
+      "sha256": "0f10462763b59a205ffb08c945741608013f25fec8a1661027b7436af9cf910f",
+      "file_size_bytes": 71459,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-5d9656e94132ca4b",
+      "relative_path": "authentic/subj_01/authentic_subj_01_sample_006.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_01",
+      "sha256": "5d9656e94132ca4bc170fa773829889a75f08eece76d289f9d54ea282aea8e6c",
+      "file_size_bytes": 71174,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-587eb46ed95c7fdc",
+      "relative_path": "authentic/subj_02/authentic_subj_02_sample_001.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_02",
+      "sha256": "587eb46ed95c7fdc280a65de7d2d60c3e829131f5f5735704248c4f31c0d5d3f",
+      "file_size_bytes": 74956,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-abb1599b7ae4eac5",
+      "relative_path": "authentic/subj_02/authentic_subj_02_sample_007.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_02",
+      "sha256": "abb1599b7ae4eac503b983202686bfa4fc6bbe15b0234807c6a5ddd1a8639c06",
+      "file_size_bytes": 76843,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-c0d1046a1a558919",
+      "relative_path": "authentic/subj_03/authentic_subj_03_sample_002.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_03",
+      "sha256": "c0d1046a1a558919c1c62517141d6434175e24ce91508be7586b6585941862b7",
+      "file_size_bytes": 74159,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-f224a9cd1bbcf6bb",
+      "relative_path": "authentic/subj_03/authentic_subj_03_sample_008.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_03",
+      "sha256": "f224a9cd1bbcf6bb90ac193ba9ba1e040dfc5f63abe2c53d39100dca34d783c8",
+      "file_size_bytes": 71426,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-1073521a45651030",
+      "relative_path": "authentic/subj_04/authentic_subj_04_sample_003.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_04",
+      "sha256": "1073521a456510309f82327983421253f94337cf05c5d78748a9b53ecf5d68e0",
+      "file_size_bytes": 74243,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-56227d60f1ec7a23",
+      "relative_path": "authentic/subj_04/authentic_subj_04_sample_009.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_04",
+      "sha256": "56227d60f1ec7a23bd5dfecdc2e9da5fd40393fd6a95102a773d01d2eefe13a7",
+      "file_size_bytes": 72880,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-d56ca356e3a295e1",
+      "relative_path": "authentic/subj_05/authentic_subj_05_sample_004.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_05",
+      "sha256": "d56ca356e3a295e1425fcb130bca681b1922233b3acb29a5fcd0073162c969cd",
+      "file_size_bytes": 76283,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-a88a3fa574fa10d1",
+      "relative_path": "authentic/subj_05/authentic_subj_05_sample_010.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_05",
+      "sha256": "a88a3fa574fa10d142bb165a513a0f8eeb371b2df963c727e10aec7a1b889931",
+      "file_size_bytes": 72235,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-3272acc9d61ff0d5",
+      "relative_path": "authentic/subj_06/authentic_subj_06_sample_005.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_06",
+      "sha256": "3272acc9d61ff0d5f5c394aaf8480f5676f670ac33be84b987e2f67f8e06aff8",
+      "file_size_bytes": 73924,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-e38893868b21e572",
+      "relative_path": "authentic/subj_06/authentic_subj_06_sample_011.png",
+      "media_type": "image",
+      "label": "authentic",
+      "source_id": "subj_06",
+      "sha256": "e38893868b21e572e971733040723413c148ebb199e2f0d0cc3b848d1e581b49",
+      "file_size_bytes": 73378,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-e2b7d80c73475dec",
+      "relative_path": "manipulated/subj_01/manipulated_subj_01_sample_000.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_01",
+      "sha256": "e2b7d80c73475dec1ecdc26da96dc3cc56feae31b4bde1888674107eabbc3d55",
+      "file_size_bytes": 124354,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-fb86ae249ae79e2a",
+      "relative_path": "manipulated/subj_01/manipulated_subj_01_sample_006.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_01",
+      "sha256": "fb86ae249ae79e2aa7c0072153c872743a4fecd3c64857482869c6201f0794ef",
+      "file_size_bytes": 122527,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-e050a80fd2bf334f",
+      "relative_path": "manipulated/subj_02/manipulated_subj_02_sample_001.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_02",
+      "sha256": "e050a80fd2bf334ff961a6702b8f0ecf1e6be7cd34a25e03b7a169fe7a3a643e",
+      "file_size_bytes": 131071,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-ddd1b2b9677a88d4",
+      "relative_path": "manipulated/subj_02/manipulated_subj_02_sample_007.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_02",
+      "sha256": "ddd1b2b9677a88d498abd5e942722639c425d01aa7339aab629e633e1f82340e",
+      "file_size_bytes": 124118,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-2042fa23ed213538",
+      "relative_path": "manipulated/subj_03/manipulated_subj_03_sample_002.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_03",
+      "sha256": "2042fa23ed213538feab936d47400d221c071a82aa6060d69a4af5a8e6c930ea",
+      "file_size_bytes": 126439,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-58149bfc0b38133f",
+      "relative_path": "manipulated/subj_03/manipulated_subj_03_sample_008.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_03",
+      "sha256": "58149bfc0b38133ff8f250a168dc76950e30a6bf0114bf87882048383e013eeb",
+      "file_size_bytes": 127977,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-438a4bfb8b62cfb1",
+      "relative_path": "manipulated/subj_04/manipulated_subj_04_sample_003.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_04",
+      "sha256": "438a4bfb8b62cfb1c1a1258225b46cf6d81470d47e4480294855962fa56f2d25",
+      "file_size_bytes": 127842,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-0c538e05c1277d21",
+      "relative_path": "manipulated/subj_04/manipulated_subj_04_sample_009.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_04",
+      "sha256": "0c538e05c1277d214c39b615c67c5ee02d3ba61392557704184a4b1c998ffbfc",
+      "file_size_bytes": 119299,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-08b3aaf3647dc677",
+      "relative_path": "manipulated/subj_05/manipulated_subj_05_sample_004.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_05",
+      "sha256": "08b3aaf3647dc67768ac97c97fab590b5162508c4e7f7d6eb577d64eaeedd34e",
+      "file_size_bytes": 119794,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-eda452481c89b6fb",
+      "relative_path": "manipulated/subj_05/manipulated_subj_05_sample_010.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_05",
+      "sha256": "eda452481c89b6fb24f15c18ca2ebee35928ae973500c2a4fa6663236f161570",
+      "file_size_bytes": 120865,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-b974f94e6c118f1c",
+      "relative_path": "manipulated/subj_06/manipulated_subj_06_sample_005.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_06",
+      "sha256": "b974f94e6c118f1c16cab951f0aef024da544617b9e8631838be92087e492804",
+      "file_size_bytes": 126063,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    },
+    {
+      "item_id": "item-5e644ae443984e6e",
+      "relative_path": "manipulated/subj_06/manipulated_subj_06_sample_011.png",
+      "media_type": "image",
+      "label": "manipulated",
+      "source_id": "subj_06",
+      "sha256": "5e644ae443984e6ec8e17c46abbe8f6585db3f010bbf5c2407f0024702bc20dc",
+      "file_size_bytes": 122027,
+      "dimensions": [
+        224,
+        224
+      ],
+      "frame_count": null,
+      "fps": null,
+      "duration_seconds": null,
+      "manipulation_technique": null,
+      "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+      "attribution": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+    }
+  ],
+  "splits": {
+    "split_strategy": "group_stratified_by_source_id",
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42,
+    "train_ids": [
+      "item-08b3aaf3647dc677",
+      "item-0c538e05c1277d21",
+      "item-1073521a45651030",
+      "item-1148514ed0927e80",
+      "item-2042fa23ed213538",
+      "item-438a4bfb8b62cfb1",
+      "item-4879672904f14951",
+      "item-56227d60f1ec7a23",
+      "item-58149bfc0b38133f",
+      "item-587eb46ed95c7fdc",
+      "item-60e220c0be1082de",
+      "item-829f45a6d41482ec",
+      "item-a88a3fa574fa10d1",
+      "item-abb1599b7ae4eac5",
+      "item-bb4d210460d1752a",
+      "item-c0d1046a1a558919",
+      "item-cec9d9eb98fc282a",
+      "item-d56ca356e3a295e1",
+      "item-ddd1b2b9677a88d4",
+      "item-e050a80fd2bf334f",
+      "item-ea464319e9d5fa97",
+      "item-ebf28539df59f001",
+      "item-eda452481c89b6fb",
+      "item-f224a9cd1bbcf6bb"
+    ],
+    "val_ids": [
+      "item-0bc0a4d84e110830",
+      "item-0f10462763b59a20",
+      "item-5d9656e94132ca4b",
+      "item-9bee53bfb99aee1d",
+      "item-e2b7d80c73475dec",
+      "item-fb86ae249ae79e2a"
+    ],
+    "test_ids": [
+      "item-1689dbdef318f21a",
+      "item-3272acc9d61ff0d5",
+      "item-5e644ae443984e6e",
+      "item-b974f94e6c118f1c",
+      "item-df431f075a6a08ba",
+      "item-e38893868b21e572"
+    ],
+    "isolated_source_ids_train": [
+      "subj_02",
+      "subj_03",
+      "subj_04",
+      "subj_05"
+    ],
+    "isolated_source_ids_val": [
+      "subj_01"
+    ],
+    "isolated_source_ids_test": [
+      "subj_06"
+    ],
+    "leakage_check_passed": true
+  },
+  "manifest_sha256": "932c53b6eeea35a697448481a46783bc0857d04db30e8375bb00c4964d595af1",
+  "license_terms": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+  "citation": "Q-Veritas Algorithmic Media Forensics Benchmark (2026)"
+}

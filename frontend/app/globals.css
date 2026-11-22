@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* =========================================================================
+     Q-VERITAS OFFICIAL PALETTE — DEEP OCEAN SCIENTIFIC WORKSTATION (LIGHT)
+     Mandatory Official Colors:
+       Deep Navy:   #071B2B (Sidebar, headings, dark navigation, high-contrast)
+       Ocean Teal:  #167D8D (Primary interactive, buttons, active nav, primary data)
+       Ice Aqua:    #B9E4E8 (Liquid glass surfaces, accents, reflections, secondary data)
+       Soft Grey:   #EEEEEE (Application canvas, secondary surfaces, tables)
+       White:       #FFFFFF (Crisp neutral content surfaces)
+     ========================================================================= */
+
+  /* Canvas & Solid Surfaces */
+  --bg-canvas: #EEEEEE;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F8FAFC;
+  --bg-subtle: #E2E8F0;
+  --bg-muted: #CBD5E1;
+
+  /* Liquid Morphism & Translucent Surfaces (Light) */
+  --liquid-surface: rgba(255, 255, 255, 0.84);
+  --liquid-nav: rgba(7, 27, 43, 0.98);
+  --liquid-translucent: rgba(238, 238, 238, 0.72);
+  --liquid-border: rgba(185, 228, 232, 0.40);
+  --liquid-highlight: rgba(255, 255, 255, 0.85);
+  --liquid-shadow: 0 14px 34px -12px rgba(7, 27, 43, 0.12), 0 2px 8px -2px rgba(7, 27, 43, 0.05);
+
+  /* Hairlines & Borders */
+  --border-subtle: #D5DFE6;
+  --border-strong: #B9E4E8;
+  --border-focus: #167D8D;
+
+  /* Typographic Hierarchy (WCAG 2.1 AA Compliant) */
+  --text-primary: #071B2B;
+  --text-secondary: #1C3D52;
+  --text-muted: #436B84;
+  --text-disabled: #7E9EAE;
+
+  /* Primary Interactive Accent (Ocean Teal) */
+  --accent-base: #167D8D;
+  --accent-hover: #11626F;
+  --accent-subtle: rgba(22, 125, 141, 0.12);
+  --accent-text: #0E5460;
+
+  /* Signature Highlight (Ice Aqua) */
+  --aqua-base: #B9E4E8;
+  --aqua-hover: #98D7DC;
+  --aqua-subtle: rgba(185, 228, 232, 0.28);
+  --aqua-text: #071B2B;
+
+  /* Semantic Status Tokens (Light) */
+  --status-success-bg: rgba(22, 125, 141, 0.12);
+  --status-success-border: #167D8D;
+  --status-success-text: #0E5460;
+
+  --status-warning-bg: #FEF3C7;
+  --status-warning-border: #F59E0B;
+  --status-warning-text: #92400E;
+
+  --status-danger-bg: #FFE4E6;
+  --status-danger-border: #FB7185;
+  --status-danger-text: #9F1239;
+
+  --status-info-bg: #E0F2FE;
+  --status-info-border: #7DD3FC;
+  --status-info-text: #075985;
+
+  /* Compatibility Aliases */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --primary: var(--accent-base);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--text-secondary);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--accent-subtle);
+  --accent-foreground: var(--accent-text);
+  --border: var(--border-subtle);
+  --input: var(--border-strong);
+  --ring: var(--border-focus);
+}
+
+[data-theme="dark"], .dark {
+  /* =========================================================================
+     Q-VERITAS OFFICIAL PALETTE — DEEP OCEAN SCIENTIFIC WORKSTATION (DARK)
+     ========================================================================= */
+
+  /* Canvas & Solid Surfaces */
+  --bg-canvas: #071B2B;
+  --bg-surface: #0C253B;
+  --bg-elevated: #123049;
+  --bg-subtle: #092033;
+  --bg-muted: #173C5B;
+
+  /* Liquid Morphism & Translucent Surfaces (Dark) */
+  --liquid-surface: rgba(12, 37, 59, 0.78);
+  --liquid-nav: rgba(7, 27, 43, 0.96);
+  --liquid-translucent: rgba(12, 37, 59, 0.58);
+  --liquid-border: rgba(185, 228, 232, 0.22);
+  --liquid-highlight: rgba(185, 228, 232, 0.16);
+  --liquid-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.65), 0 2px 10px -2px rgba(0, 0, 0, 0.40);
+
+  /* Hairlines & Borders */
+  --border-subtle: #143954;
+  --border-strong: #1D5076;
+  --border-focus: #167D8D;
+
+  /* Typographic Hierarchy (WCAG 2.1 AA Compliant) */
+  --text-primary: #EEEEEE;
+  --text-secondary: #B9E4E8;
+  --text-muted: #7FAABF;
+  --text-disabled: #43697F;
+
+  /* Primary Interactive Accent (Ocean Teal) */
+  --accent-base: #167D8D;
+  --accent-hover: #219BB0;
+  --accent-subtle: rgba(22, 125, 141, 0.25);
+  --accent-text: #B9E4E8;
+
+  /* Signature Highlight (Ice Aqua) */
+  --aqua-base: #B9E4E8;
+  --aqua-hover: #D7F3F5;
+  --aqua-subtle: rgba(185, 228, 232, 0.18);
+  --aqua-text: #071B2B;
+
+  /* Semantic Status Tokens (Dark) */
+  --status-success-bg: rgba(22, 125, 141, 0.20);
+  --status-success-border: rgba(185, 228, 232, 0.40);
+  --status-success-text: #B9E4E8;
+
+  --status-warning-bg: rgba(245, 158, 11, 0.16);
+  --status-warning-border: rgba(245, 158, 11, 0.35);
+  --status-warning-text: #FDE68A;
+
+  --status-danger-bg: rgba(244, 63, 94, 0.16);
+  --status-danger-border: rgba(244, 63, 94, 0.35);
+  --status-danger-text: #FECDD3;
+
+  --status-info-bg: rgba(56, 189, 248, 0.16);
+  --status-info-border: rgba(56, 189, 248, 0.35);
+  --status-info-text: #BAE6FD;
+
+  /* Compatibility Aliases */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --primary: var(--accent-base);
+  --primary-foreground: #EEEEEE;
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--text-secondary);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--accent-subtle);
+  --accent-foreground: var(--accent-text);
+  --border: var(--border-subtle);
+  --input: var(--border-strong);
+  --ring: var(--border-focus);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+   LIQUID MORPHISM & FLUID SURFACE SYSTEM — DEEP OCEAN
+   Restrained optical depth — solid surfaces for dense data, liquid glass for
+   navigation, floating controls, hero instruments, and spatial hierarchy.
+   ============================================================================ */
+
+.qv-ambient-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(22, 125, 141, 0.12), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(185, 228, 232, 0.20), transparent 60%);
+}
+
+[data-theme="dark"] .qv-ambient-backdrop {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% 0%, rgba(22, 125, 141, 0.18), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(185, 228, 232, 0.08), transparent 60%);
+}
+
+@layer components {
+  .surface-solid {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .surface-elevated {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--liquid-shadow);
+  }
+
+  .surface-inset {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .surface-translucent {
+    background-color: var(--liquid-translucent);
+    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+    border: 1px solid var(--liquid-border);
+  }
+
+  .surface-liquid {
+    background-color: var(--liquid-surface);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid var(--liquid-border);
+    box-shadow: inset 0 1px 0 var(--liquid-highlight), var(--liquid-shadow);
+  }
+
+  .surface-liquid-nav {
+    background-color: #071B2B;
+    border-right: 1px solid rgba(185, 228, 232, 0.14);
+    box-shadow: 2px 0 16px rgba(7, 27, 43, 0.4);
+  }
+
+  .surface-warning {
+    background-color: var(--status-warning-bg);
+    border: 1px solid var(--status-warning-border);
+    color: var(--status-warning-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

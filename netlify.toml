@@ -1,0 +1,24 @@
+# ==============================================================================
+# PROJECT Q-VERITAS — NETLIFY DEPLOYMENT CONFIGURATION
+# ==============================================================================
+# Configured for Next.js 14 App Router using Netlify's official Next.js runtime.
+
+[build]
+  base = "frontend"
+  publish = ".next"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Security Headers for Netlify CDN Edge
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

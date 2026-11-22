@@ -1,0 +1,267 @@
+{
+  "experiment_id": "exp-551816af-1a49-4aeb-888b-bda392d6ef10",
+  "title": "Automated Verification Experiment",
+  "timestamp": "2026-11-09T12:51:40.566554+00:00",
+  "dataset_name": "qv_synthetic_benchmark",
+  "dataset_version": "1.0.0",
+  "dataset_manifest_sha256": "932c53b6eeea35a697448481a46783bc0857d04db30e8375bb00c4964d595af1",
+  "model_name": "vit_b16_supervised_head",
+  "model_version": "1.0.0",
+  "feature_backbone": "vit_b_16",
+  "metrics": {
+    "accuracy": 0.8333,
+    "macro_precision": 0.8889,
+    "macro_recall": 0.8333,
+    "macro_f1": 0.8222,
+    "weighted_f1": 0.8222,
+    "roc_auc": 1.0,
+    "brier_score": 0.0945,
+    "classes": [
+      "authentic",
+      "manipulated",
+      "ai_generated"
+    ],
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "support_per_class": {
+      "authentic": 2,
+      "manipulated": 2,
+      "ai_generated": 2
+    },
+    "total_test_samples": 6,
+    "eval_timestamp": "2026-11-09T12:51:47.262707+00:00",
+    "dataset_manifest_sha256": "932c53b6eeea35a697448481a46783bc0857d04db30e8375bb00c4964d595af1",
+    "leakage_check_verified": true,
+    "calibration_report": {
+      "calibration_status": "INSUFFICIENT_VALIDATION_EVIDENCE",
+      "validation_sample_count": 6,
+      "optimal_confidence_threshold": 0.9,
+      "optimal_max_entropy_threshold": 0.6,
+      "validation_coverage": 0.8333,
+      "validation_selective_risk": 0.0,
+      "baseline_unfiltered_error_rate": 0.1667,
+      "multi_class_brier_score": 0.2631,
+      "expected_calibration_error": 0.1404,
+      "risk_coverage_curve": [
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.6,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.65,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.7,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.75,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.8,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.85,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.9,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.4,
+          "tau_entropy": 0.95,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.6,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.65,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.7,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.75,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.8,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.85,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        },
+        {
+          "tau_conf": 0.45,
+          "tau_entropy": 0.9,
+          "coverage": 1.0,
+          "selective_risk": 0.1667
+        }
+      ],
+      "evidence_warning": "Validation set size (N=6) is below statistical reliability threshold (N=15). Calibrated thresholds must be treated as exploratory estimates."
+    }
+  },
+  "roc_curves": [
+    {
+      "class_name": "authentic",
+      "auc": 1.0,
+      "points": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": Infinity
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": 0.9994
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0,
+          "threshold": 0.9965
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": 0.0004
+        }
+      ]
+    },
+    {
+      "class_name": "manipulated",
+      "auc": 1.0,
+      "points": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": Infinity
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": 0.9918
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0,
+          "threshold": 0.4673
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": 0.0005
+        }
+      ]
+    },
+    {
+      "class_name": "ai_generated",
+      "auc": 1.0,
+      "points": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": Infinity
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": 0.998
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0,
+          "threshold": 0.9934
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": 0.0001
+        }
+      ]
+    }
+  ],
+  "error_analysis_summary": {
+    "total_evaluated_samples": 6,
+    "total_misclassified": 1,
+    "error_rate": 0.1667,
+    "most_common_confusion": "manipulated mistaken as ai_generated (1 instances)"
+  },
+  "misclassified_samples": [
+    {
+      "item_id": "item-b974f94e6c118f1c",
+      "relative_path": "manipulated/subj_06/manipulated_subj_06_sample_005.png",
+      "true_label": "manipulated",
+      "predicted_label": "ai_generated",
+      "confidence": 0.5319,
+      "entropy": 0.6348,
+      "error_type": "FALSE_PREDICTION"
+    }
+  ],
+  "reproducibility": {
+    "os": "Windows-10-10.0.26100-SP0",
+    "python_version": "3.11.9",
+    "torch_version": "2.15.0+cpu",
+    "sklearn_version": "1.9.1",
+    "cpu_architecture": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "seed": 42,
+    "anti_leakage_groups_verified": true,
+    "test_split_ratio": 0.15
+  },
+  "academic_conclusions": "Supervised model 'vit_b16_supervised_head' achieved test accuracy of 83.33% (Macro F1: 82.22%) on strictly disjoint held-out specimens from 'qv_synthetic_benchmark'. Brier calibration score was measured at 0.0945. Error analysis identified 1 ambiguous edge cases with an overall error rate of 16.67%.",
+  "export_formats": [
+    "json",
+    "markdown"
+  ]
+}

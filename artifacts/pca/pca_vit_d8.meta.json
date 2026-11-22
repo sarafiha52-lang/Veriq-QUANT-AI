@@ -1,0 +1,45 @@
+{
+  "artifact_filename": "pca_vit_d8.joblib",
+  "created_at": "2026-11-05T14:40:03.959475+00:00",
+  "corpus_type": "synthetic_calibration",
+  "is_synthetic": true,
+  "dataset_provenance": "Algorithmic 2D sinusoidal frequency gratings + Gaussian perturbations (scripts/fit_pca.py)",
+  "sample_count": 128,
+  "random_seed": 42,
+  "feature_extractor": "torchvision.models.vit_b_16 (weights=ViT_B_16_Weights.DEFAULT)",
+  "input_dimension": 768,
+  "target_dimension": 8,
+  "explained_variance": [
+    26.22656,
+    6.67731,
+    5.13785,
+    1.98537,
+    1.23464,
+    0.95243,
+    0.79493,
+    0.5476
+  ],
+  "component_standard_deviations": [
+    5.12119,
+    2.58405,
+    2.26668,
+    1.40903,
+    1.11114,
+    0.97592,
+    0.89159,
+    0.74
+  ],
+  "explained_variance_ratio": [
+    0.56651,
+    0.14424,
+    0.11098,
+    0.04289,
+    0.02667,
+    0.02057,
+    0.01717,
+    0.01183
+  ],
+  "cumulative_variance": 0.94086,
+  "sha256": "84d0620a9ea4ad86bf667e3ec867355f83c064bef9c2a5f09ae3f9f1173c0df2",
+  "scientific_disclaimer": "Fitted on an algorithmic synthetic calibration corpus for deterministic manifold reduction. Valid for pipeline verification and dimension mapping; does NOT establish empirical natural media or deepfake classification boundaries."
+}

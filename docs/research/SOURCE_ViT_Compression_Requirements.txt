@@ -1,0 +1,96 @@
+Professional GitHub Repository &amp;
+Vision-to-Quantum Compression Prototype
+
+Developer Requirements and Prototype Verification Criteria
+
+1. Professional GitHub Repository Setup
+
+The project must be maintained in a clean, enterprise-grade GitHub repository. Code must be organized by responsibility, with no unstructured or mixed-purpose files (“code khichdi”). The repository should be understandable, maintainable, and reproducible by another developer.
+
+Required Repository Directories and Files
+
+data/ Store approved test images and extracted video frames. Large datasets should not be committed directly; use documented sample data or Git LFS where appropriate.
+
+models/ Contain the classical feature-extraction implementation and model-loading components.
+
+utils/ Contain reusable matrix-processing, dimensionality-reduction, and compression utilities.
+
+requirements.txt List all core Python dependencies with exact, tested version pins, including PyTorch, NumPy, and SciPy.
+
+2. Working PyTorch Data Ingestion Pipeline
+
+The developer must provide a working, executable script that accepts and successfully reads supported image and video inputs.
+
+Image formats: .png and .jpg (and .jpeg where supported).
+
+Video format: .mp4, with a documented method for decoding frames.
+
+Use a Vision Transformer (ViT), such as a pre-trained torchvision vit_b_16, to convert image/frame pixels into high-dimensional feature tensors.
+
+The implementation must document the actual feature-vector width. Do not assume that every ViT configuration outputs 512 dimensions: torchvision vit_b_16 commonly exposes a 768-dimensional representation before its classification head. If a 512-dimensional representation is required, implement and document an explicit projection layer.
+
+The pipeline must include input validation, preprocessing, model evaluation mode, device selection (CPU/GPU), and clear error messages for unsupported or corrupt files.
+
+3. Dimensionality Compression Layer (PCA / Autoencoder)
+
+Because quantum simulation has a limited number of qubits, the developer must implement a functional dimensionality-reduction layer that maps the extracted feature vectors into a compact space.
+
+Implement PCA (Principal Component Analysis) or a trainable Autoencoder network.
+
+The compression target must be configurable as exactly d = 4 or d = 8 dimensions.
+
+For every successful batch, the resulting tensor must have shape [batch_size, 4] or [batch_size, 8], according to the selected target dimension.
+
+Fit PCA only on the training/reference feature set and reuse the fitted transform for validation and inference. Save the fitted PCA parameters/model artifact so results are reproducible.
+
+Handle insufficient sample counts and invalid dimensions explicitly; do not silently return incorrect shapes or fabricate values.
+
+4. Verifiable Execution, Tests, and Logs
+
+The repository must include test_pipeline.py or a Jupyter Notebook that demonstrates the complete end-to-end flow:
+
+Input image/video is loaded and decoded successfully.
+
+ViT feature tensors are extracted.
+
+The original feature tensor shape and data type are printed.
+
+PCA/Autoencoder compression is executed.
+
+The compressed tensor shape is printed and verified as [batch_size, 4] or [batch_size, 8].
+
+The script exits successfully and reports any failures clearly.
+
+5. Required Terminal Evidence / Acceptance Criteria
+
+After the prototype is implemented, the developer must run it and provide terminal output or a captured execution log proving that the complete pipeline works. The output must show the input file, extracted feature shape, compressed feature shape, and successful completion.
+
+Example expected terminal evidence (illustrative format):
+Input: data/sample.jpg
+ViT features: torch.Size([1, 768])
+Compressed features (d=4): torch.Size([1, 4])
+Status: PIPELINE TEST PASSED
+
+The example above is a required output format, not a claim that the prototype has already been executed. The developer must submit genuine logs from the implemented code.
+
+6. Final Developer Deliverables
+
+A clean, documented GitHub repository with the agreed folder structure.
+
+A pinned requirements.txt and setup/run instructions.
+
+Working image and MP4 ingestion scripts.
+
+ViT feature extraction code, with the true feature dimension documented.
+
+A working PCA or Autoencoder compression module supporting d=4 and d=8.
+
+Automated test_pipeline.py or an equivalent reproducible notebook.
+
+Actual terminal logs demonstrating successful tensor extraction and compressed output shapes.
+
+A concise README explaining installation, execution commands, expected outputs, and known limitations.
+
+7. Important Technical Clarification
+
+The requirement to verify a 512-dimensional ViT vector must be reconciled with the selected model architecture. A standard torchvision ViT-B/16 produces a 768-dimensional embedding before the classification head. The developer must either use that native representation and compress it to d=4/d=8, or add a documented 768-to-512 projection before PCA/Autoencoder compression. The final compressed shape requirement remains exactly [batch_size, 4] or [batch_size, 8].

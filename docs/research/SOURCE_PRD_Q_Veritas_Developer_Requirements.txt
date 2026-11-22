@@ -1,0 +1,79 @@
+w14:paraId="6F9404D4" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+w14:paraId="1C8A2357" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Project Q-Veritas: Academic-Grade Quantum-Enhanced Media Authentication
+
+w14:paraId="7A7A90DA" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="003C280C">
+
+w14:paraId="4B13E9A4" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">1. Project Executive Overview &amp; Mission
+
+w14:paraId="55F70860" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Q-Veritas is a professional, high-fidelity system designed to detect deepfakes, synthetic variations, and microstructural anomalies in AI-generated photos and videos. Unlike commercial consumer applications, this software is strictly optimized for strict evaluation by university professors, computer science researchers, and elite academic institutions (e.g., Stanford, MIT, Harvard). The core differentiator is its mathematical defensibility: it extracts multi-qubit correlations that standard classical deep learning vision setups fail to observe.
+
+w14:paraId="010935E0" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">2. Core Technical Architecture &amp; Requirements
+
+w14:paraId="59649489" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">The developer must build a professional hybrid classical-quantum framework. No auto-generated drag-and-drop code builders or superficial prototyping tools are permitted. The code stack must match the following parameters explicitly:
+
+w14:paraId="02A33486" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Programming Language: The primary ecosystem controller handling async pipelines, matrix manipulation loops, and mathematical translations.
+
+w14:paraId="4A22B512" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Classical Vision Layer (PyTorch): Utilized for the front-end data ingestion layer. Employs advanced Vision Transformers (ViT) or specialized deep convolutional neural networks to compile raw pixels down to high-dimensional tensors.
+
+w14:paraId="30895CD1" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Dimensionality Compression (PCA/Autoencoders): Applied directly at the post-extraction stage to safely compress 512-dimension vectors down into low-dimensional vector spaces (d = 4 or 8) to match restricted qubit boundaries.
+
+w14:paraId="20BA9046" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Quantum Intelligence Core (PennyLane): The quantum machine learning framework used to model parameterized Variational Quantum Circuits (VQC) and handle hybrid quantum-classical gradients natively.
+
+w14:paraId="303D98CF" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Execution Simulation (Qiskit): Managing circuit state allocations, angle/amplitude superposition embeddings, and target hardware simulator backends.
+
+w14:paraId="461C0CB3" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Professional Interface Stack: Built cleanly via professional web frameworks to guarantee an elegant, academic design system rich in data-density and free of unnecessary decorations.
+
+w14:paraId="3D1FFE27" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">3. End-State Architecture (How the Platform Must Look &amp; Function)
+
+w14:paraId="0F65F0D1" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">At the conclusion of the 2-month build phase, the project must deliver a polished, production-ready environment split across three concrete interfaces:
+
+w14:paraId="54D442D0" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">3.1 The Academic Analytics Web Interface
+
+w14:paraId="6E140AF0" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">A perfectly clinical, white-space rich, professional workspace utilizing standard design components (e.g., Tailwind, Shadcn/ui layouts). Dark business palettes or premium academic gray tones only.
+
+w14:paraId="11F4902D" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Features a prominent drag-and-drop area where researchers can upload target files (.mp4, .png, .jpg).
+
+w14:paraId="6E4BD2E8" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Instead of a casual 'Fake/Real' label, the system displays exhaustive scientific data parameters including the specific Variational Quantum Circuit expectation value metrics (&lt;Z1&gt;), vector transformation dimensions, and microstructural error distributions mapped on clean data visualization plots (e.g., via Recharts or Chart.js).
+
+w14:paraId="6DE6EFD6" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">3.2 The Enterprise API Framework
+
+w14:paraId="4F8BD19D" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">A high-throughput API gateway layer mapped via automated Swagger documentation pages (/docs) enabling large platforms to programmatically push verification calls via secure POST routines, isolating validation logs seamlessly.
+
+w14:paraId="41F54B07" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">3.3 The Core Software Moat (The Repository)
+
+w14:paraId="7A4C20F5" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">A secure private GitHub repository containing clean, enterprise-grade python code structures. Main tracking flows must cleanly isolate model training matrices from active validation loops, with rigorous documentation detailing mathematical proofs, verification metrics, and deployment pathways.
+
+w14:paraId="559959E7" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">4. End-to-End Implementation Deliverables Timeline
+
+w14:paraId="771AD958" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Timeline Frame
+
+w14:paraId="5C10EA6C" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Core Engineering Focus
+
+w14:paraId="0FFE08D4" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Verifiable Milestone Output
+
+w14:paraId="2864DD13" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Weeks 1 - 2
+
+w14:paraId="4081E4E3" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Repository Setup &amp; Classical Feature Ingestion
+
+w14:paraId="5236C124" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Working python code on GitHub successfully parsing video blocks and compressing matrices into localized tensors.
+
+w14:paraId="1D120878" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Weeks 3 - 4
+
+w14:paraId="57DBAF45" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Quantum Superposition Mapping &amp; VQC Layout
+
+w14:paraId="21DFD571" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">PennyLane simulator running without runtime mathematical faults, executing multi-qubit rotation gates and entanglement circuits cleanly.
+
+w14:paraId="209C7073" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Weeks 5 - 6
+
+w14:paraId="2C929E95" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Model Tuning, Hardening &amp; Contract Logs
+
+w14:paraId="0FDA7374" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Quantum network parameter training logs proving micro-anomaly classification convergence along with secure Solidity access structures.
+
+w14:paraId="72594E0B" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Weeks 7 - 8
+
+w14:paraId="6713E771" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">Next.js UI Ingestion &amp; Enterprise API Deployment
+
+w14:paraId="01A2C607" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="004E6A6F">A live academic web portal displaying real-time statistical graph outputs, linked cleanly to underlying API endpoints.
+
+w14:paraId="270F386F" w14:textId="77777777" w:rsidR="003C280C" w:rsidRDefault="003C280C">

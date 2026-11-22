@@ -1,0 +1,57 @@
+# ==============================================================================
+# PROJECT Q-VERITAS: PINNED PYTHON DEPENDENCY MANIFEST
+# Platform: Windows x64 / Linux x64
+# Python Compatibility: >= 3.10, < 3.12
+# ==============================================================================
+
+# API & Web Framework
+fastapi~=0.115.0
+uvicorn[standard]~=0.31.0
+pydantic~=2.9.2
+pydantic-settings~=2.5.2
+python-multipart~=0.0.12
+slowapi~=0.1.9
+
+# Numerical & Scientific Computing
+numpy>=1.26.4
+scipy>=1.13.1
+joblib>=1.4.2
+psutil>=6.0.0
+
+# Classical Vision & Machine Learning
+torch>=2.4.0
+torchvision>=0.19.0
+pillow>=10.4.0
+opencv-python-headless>=4.10.0
+scikit-learn>=1.5.2
+
+# Quantum Machine Learning
+pennylane>=0.38.0
+qiskit>=1.0,<3.0
+qiskit-aer>=0.18,<0.19
+motor>=3.3.0
+beanie>=1.23.0
+PyJWT>=2.9.0
+bcrypt>=4.2.0
+email-validator>=2.2.0
+export function getBackendConfig() {
+  const backendUrl =
+    process.env.INTERNAL_BACKEND_URL ||
+    process.env.BACKEND_API_URL ||
+    process.env.BACKEND_URL;
+
+  const apiKey =
+    process.env.QVERITAS_BACKEND_API_KEY ||
+    process.env.BACKEND_API_KEY ||
+    process.env.API_KEY;
+
+  if (!backendUrl) {
+    throw new Error("Backend URL is not configured");
+  }
+
+  if (!apiKey) {
+    throw new Error("Backend API key is not configured");
+  }
+
+  return { backendUrl, apiKey };
+}

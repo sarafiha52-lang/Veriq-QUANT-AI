@@ -1,0 +1,196 @@
+QUANTUM HYBRID - FINAL MVP VERIFICATION
+Date: Sun Nov 22 08:29:49 UTC 2026
+
+
+========== BACKEND APP IMPORT AND ROUTES ==========
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_version" in PredictionDocument has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_names" in ExperimentDocument has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_id" in ModelRegistryDocument has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_type" in ModelRegistryDocument has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in LearnedSequencePrediction has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in ClassificationPrediction has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_version" in ClassificationPrediction has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in ModelBenchmarkResult has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_family" in ModelBenchmarkResult has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in ResearchExperimentReport has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_version" in ResearchExperimentReport has conflict with protected namespace "model_".
+
+You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+  warnings.warn(
+APP IMPORT OK
+/api/v1/analyze {'POST'}
+/api/v1/analyze/video/temporal {'POST'}
+STATUS: PASS
+
+
+========== QUANTUM CLASSICAL BENCHMARK ==========
+/workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+....                                                                     [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132
+  /workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in ModelBenchmarkResult has conflict with protected namespace "model_".
+  
+  You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+    warnings.warn(
+
+.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132
+  /workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_family" in ModelBenchmarkResult has conflict with protected namespace "model_".
+  
+  You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+    warnings.warn(
+
+.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132
+  /workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_name" in ClassificationPrediction has conflict with protected namespace "model_".
+  
+  You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+    warnings.warn(
+
+.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132
+  /workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/pydantic/_internal/_fields.py:132: UserWarning: Field "model_version" in ClassificationPrediction has conflict with protected namespace "model_".
+  
+  You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+    warnings.warn(
+
+tests/unit/test_quantum_classical_benchmark.py::test_classical_models_execution
+tests/unit/test_quantum_classical_benchmark.py::test_comparative_benchmark_report_on_identical_splits
+  /workspaces/Veriq-QUANT-AI/.venv/lib/python3.11/site-packages/sklearn/neural_network/_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (600) reached and the optimization hasn't converged yet.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4 passed, 6 warnings in 28.78s
+STATUS: PASS
+
+
+========== SAMPLE IMAGE ==========
+data/samples/sample.jpg: JPEG image data, baseline, precision 8, 3840x2400, components 3
+STATUS: PASS
+
+
+========== MODEL AND PCA ARTIFACTS ==========
+artifacts/classifiers/vit_b16_supervised_head_1.0.0.joblib
+artifacts/classifiers/bigru_temporal_sequence_v1.pt
+artifacts/classifiers/vit_b16_supervised_head_1.0.0.meta.json
+artifacts/pca/pca_vit_p512_d4.joblib
+artifacts/pca/pca_vit_d4.meta.json
+artifacts/pca/pca_vit_p512_d4.meta.json
+artifacts/pca/pca_vit_p512_d8.joblib
+artifacts/pca/pca_vit_d8.joblib
+artifacts/pca/pca_vit_d4.joblib
+artifacts/pca/pca_vit_d8.meta.json
+artifacts/pca/pca_vit_p512_d8.meta.json
+STATUS: PASS
+
+
+========== FRONTEND PRODUCTION BUILD ==========
+
+> q-veritas-frontend@1.0.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+
+./app/analyze/page.tsx
+226:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./app/comparison/page.tsx
+85:6  Warning: React Hook useEffect has a missing dependency: 'fetchBenchmark'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/basic-features/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/13) ...
+   Generating static pages (3/13) 
+   Generating static pages (6/13) 
+   Generating static pages (9/13) 
+ ✓ Generating static pages (13/13)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    19.5 kB         228 kB
+├ ○ /_not-found                          876 B          88.4 kB
+├ ○ /analyze                             9.44 kB         214 kB
+├ ○ /analyze/video                       4.77 kB         113 kB
+├ ƒ /api/analyze                         0 B                0 B
+├ ƒ /api/analyze/video                   0 B                0 B
+├ ƒ /api/auth/login                      0 B                0 B
+├ ƒ /api/auth/me                         0 B                0 B
+├ ƒ /api/auth/register                   0 B                0 B
+├ ƒ /api/datasets                        0 B                0 B
+├ ƒ /api/datasets/benchmarks             0 B                0 B
+├ ƒ /api/datasets/import                 0 B                0 B
+├ ƒ /api/datasets/synthetic              0 B                0 B
+├ ƒ /api/experiments/benchmark           0 B                0 B
+├ ƒ /api/experiments/cross-dataset       0 B                0 B
+├ ƒ /api/experiments/evaluate            0 B                0 B
+├ ƒ /api/health                          0 B                0 B
+├ ƒ /api/history                         0 B                0 B
+├ ƒ /api/history/[id]                    0 B                0 B
+├ ○ /comparison                          7.26 kB         111 kB
+├ ○ /datasets                            7.49 kB         111 kB
+├ ○ /experiments                         3.62 kB         112 kB
+├ ○ /history                             4.85 kB         126 kB
+├ ○ /models                              3.83 kB         107 kB
+├ ○ /quantum                             6.61 kB         114 kB
+├ ƒ /report/[id]                         7 kB            111 kB
+└ ○ /settings                            4.72 kB         126 kB
++ First Load JS shared by all            87.5 kB
+  ├ chunks/117-1436325b52db8459.js       31.9 kB
+  ├ chunks/fd9d1056-fb0b8c8f080b81a3.js  53.6 kB
+  └ other shared chunks (total)          2.01 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+STATUS: PASS
+
+
+========== GIT WHITESPACE VALIDATION ==========
+STATUS: PASS
+
+
+========== FINAL SUMMARY ==========
+APP IMPORT OK
+STATUS: PASS
+4 passed, 6 warnings in 28.78s
+STATUS: PASS
+STATUS: PASS
+STATUS: PASS
+STATUS: PASS
+STATUS: PASS

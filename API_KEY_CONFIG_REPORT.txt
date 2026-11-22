@@ -1,0 +1,50 @@
+=== API KEY CONFIGURATION CHECK ===
+Environment variable names:
+
+Backend security configuration:
+backend/core/auth.py:81:        if bearer.credentials.strip() != settings.API_KEY:
+backend/core/config.py:70:            if self.API_KEY == "qv-academic-research-key-2026":
+backend/core/config.py:73:                    "A cryptographically strong secret must be supplied via API_KEY environment variable."
+backend/core/config.py:87:    API_KEY: str = Field(
+backend/core/config.py:91:    API_KEY_HEADER_NAME: str = "X-API-Key"
+backend/core/security.py:21:api_key_header_scheme = APIKeyHeader(
+backend/core/security.py:22:    name=settings.API_KEY_HEADER_NAME,
+backend/core/security.py:33:def verify_api_key_constant_time(provided_key: str, expected_key: str) -> bool:
+backend/core/security.py:42:async def require_api_key(
+backend/core/security.py:43:    header_key: Optional[str] = Security(api_key_header_scheme),
+backend/core/security.py:68:    if verify_api_key_constant_time(extracted_key, settings.API_KEY):
+backend/core/auth.py:81:        if bearer.credentials.strip() != settings.API_KEY:
+backend/core/config.py:70:            if self.API_KEY == "qv-academic-research-key-2026":
+backend/core/config.py:73:                    "A cryptographically strong secret must be supplied via API_KEY environment variable."
+backend/core/config.py:87:    API_KEY: str = Field(
+backend/core/config.py:91:    API_KEY_HEADER_NAME: str = "X-API-Key"
+backend/core/security.py:21:api_key_header_scheme = APIKeyHeader(
+backend/core/security.py:22:    name=settings.API_KEY_HEADER_NAME,
+backend/core/security.py:33:def verify_api_key_constant_time(provided_key: str, expected_key: str) -> bool:
+backend/core/security.py:42:async def require_api_key(
+backend/core/security.py:43:    header_key: Optional[str] = Security(api_key_header_scheme),
+backend/core/security.py:68:    if verify_api_key_constant_time(extracted_key, settings.API_KEY):
+backend/api/routes/datasets.py:14:from backend.core.security import require_api_key
+backend/api/routes/datasets.py:40:async def list_datasets(_: str = Depends(require_api_key)):
+backend/api/routes/datasets.py:46:async def get_public_benchmarks_registry(_: str = Depends(require_api_key)):
+backend/api/routes/datasets.py:52:async def get_dataset_manifest(name: str, version: str, _: str = Depends(require_api_key)):
+backend/api/routes/datasets.py:67:    _: str = Depends(require_api_key),
+backend/api/routes/datasets.py:81:    _: str = Depends(require_api_key),
+backend/api/routes/auth.py:17:from backend.core.security import require_api_key
+backend/api/routes/auth.py:73:    _api_key: str = Depends(require_api_key),
+backend/api/routes/auth.py:132:    _api_key: str = Depends(require_api_key),
+backend/api/routes/auth.py:189:    _api_key: str = Depends(require_api_key),
+backend/api/routes/auth.py:210:    _api_key: str = Depends(require_api_key),
+backend/api/routes/analyze.py:18:from backend.core.security import require_api_key, compute_sha256
+backend/api/routes/analyze.py:90:    api_key: str = Depends(require_api_key),
+backend/api/routes/analyze.py:210:    api_key: str = Depends(require_api_key),
+backend/api/routes/history.py:12:from backend.core.security import require_api_key
+backend/api/routes/history.py:60:    _api_key: str = Depends(require_api_key),
+backend/api/routes/history.py:91:    _api_key: str = Depends(require_api_key),
+backend/api/routes/history.py:116:    _api_key: str = Depends(require_api_key),
+backend/api/routes/experiments.py:9:from backend.core.security import require_api_key
+backend/api/routes/experiments.py:30:    _: str = Depends(require_api_key),
+backend/api/routes/experiments.py:65:    _: str = Depends(require_api_key),
+backend/api/routes/experiments.py:104:    _: str = Depends(require_api_key),
+
+.env files (names and key presence only):

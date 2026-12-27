@@ -34,24 +34,3 @@ beanie>=1.23.0
 PyJWT>=2.9.0
 bcrypt>=4.2.0
 email-validator>=2.2.0
-export function getBackendConfig() {
-  const backendUrl =
-    process.env.INTERNAL_BACKEND_URL ||
-    process.env.BACKEND_API_URL ||
-    process.env.BACKEND_URL;
-
-  const apiKey =
-    process.env.QVERITAS_BACKEND_API_KEY ||
-    process.env.BACKEND_API_KEY ||
-    process.env.API_KEY;
-
-  if (!backendUrl) {
-    throw new Error("Backend URL is not configured");
-  }
-
-  if (!apiKey) {
-    throw new Error("Backend API key is not configured");
-  }
-
-  return { backendUrl, apiKey };
-}

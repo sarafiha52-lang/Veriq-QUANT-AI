@@ -6,6 +6,7 @@ Hardened with API key authentication, SlowAPI rate limiting, concurrency throttl
 
 import asyncio
 import concurrent.futures
+import threading
 from pathlib import Path
 from typing import Optional
 
@@ -31,14 +32,33 @@ from backend.api.middleware.rate_limiter import limiter
 from backend.schemas.analysis import AnalysisResult
 from backend.schemas.video_forensics import TemporalVideoAnalysisResult
 from backend.services.media.validator import validate_and_stage_upload, cleanup_staged_file
-from backend.pipelines.hybrid_pipeline import HybridAnalysisPipeline
-from backend.services.video_forensics.temporal_analyzer import TemporalVideoAnalyzer
 
 logger = get_logger("analyze_route")
 router = APIRouter(tags=["Analysis Engine"])
 
-pipeline = HybridAnalysisPipeline()
-video_temporal_analyzer = TemporalVideoAnalyzer()
+_service_init_lock = threading.Lock()
+_pipeline = None
+_video_temporal_analyzer = None
+
+
+def _get_pipeline():
+    global _pipeline
+    if _pipeline is None:
+        with _service_init_lock:
+            if _pipeline is None:
+                from backend.pipelines.hybrid_pipeline import HybridAnalysisPipeline
+                _pipeline = HybridAnalysisPipeline()
+    return _pipeline
+
+
+def _get_video_temporal_analyzer():
+    global _video_temporal_analyzer
+    if _video_temporal_analyzer is None:
+        with _service_init_lock:
+            if _video_temporal_analyzer is None:
+                from backend.services.video_forensics.temporal_analyzer import TemporalVideoAnalyzer
+                _video_temporal_analyzer = TemporalVideoAnalyzer()
+    return _video_temporal_analyzer
 
 # Dedicated bounded worker pool for heavy ViT/VQC inference
 inference_executor = concurrent.futures.ThreadPoolExecutor(
@@ -63,7 +83,7 @@ def _execute_pipeline_worker(
     all file handles (OpenCV, PIL, PyTorch) have been closed, avoiding Windows NTFS lock conflicts.
     """
     try:
-        return pipeline.process_media(
+        return _get_pipeline().process_media(
             file_path=file_path,
             mime_type=mime_type,
             media_type=media_type,
@@ -224,7 +244,7 @@ async def analyze_video_temporal(
         loop = asyncio.get_running_loop()
         result = await loop.run_in_executor(
             inference_executor,
-            video_temporal_analyzer.analyze_video,
+            _get_video_temporal_analyzer().analyze_video,
             staged_path,
         )
         client_ip = request.client.host if request.client else "unknown"

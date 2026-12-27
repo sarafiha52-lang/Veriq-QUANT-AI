@@ -8,7 +8,6 @@ from fastapi import APIRouter
 from backend.core.config import settings
 from backend.core.database import get_db_state, is_db_connected, ping_db
 from backend.core.hardware import detect_hardware
-from backend.services.compression.pca_reducer import PCAReducer
 
 router = APIRouter(tags=["Health & Telemetry"])
 
@@ -20,10 +19,8 @@ async def health_check():
     verified scientific artifact readiness, and verified live database connectivity via active ping.
     """
     hw = detect_hardware(force_cpu=settings.FORCE_CPU)
-    pca = PCAReducer()
-
-    pca_d4_ready = pca.get_artifact_path(4).exists()
-    pca_d8_ready = pca.get_artifact_path(8).exists()
+    pca_d4_ready = (settings.PCA_MODEL_DIR / "pca_vit_d4.joblib").exists()
+    pca_d8_ready = (settings.PCA_MODEL_DIR / "pca_vit_d8.joblib").exists()
 
     # Active DB verification: if configured or connected, execute actual ping
     if is_db_connected():

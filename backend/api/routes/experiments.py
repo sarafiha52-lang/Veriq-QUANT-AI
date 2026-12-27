@@ -11,14 +11,10 @@ from backend.core.auth import get_current_user
 from backend.schemas.benchmark import BenchmarkComparisonReport
 from backend.schemas.report import ResearchExperimentReport
 from backend.schemas.classifier import CrossDatasetEvaluationReport
-from backend.services.benchmarks.quantum_classical_benchmark import QuantumClassicalBenchmark
-from backend.services.reporting.experiment_reporter import ExperimentReporter
-from backend.services.classifiers.image_classifier import ImageForensicsClassifier
 from backend.services.dataset.dataset_manager import DatasetManager
 
 router = APIRouter(prefix="/experiments", tags=["Experiments"])
 dataset_manager = DatasetManager()
-reporter = ExperimentReporter()
 
 
 @router.get("/benchmark", response_model=BenchmarkComparisonReport)
@@ -48,6 +44,8 @@ async def run_classical_quantum_benchmark(
         )
 
     dataset_root = dataset_manager.base_dir / dataset_name / dataset_version
+    from backend.services.benchmarks.quantum_classical_benchmark import QuantumClassicalBenchmark
+
     bench = QuantumClassicalBenchmark(target_dim=target_dim)
     return bench.run_comparative_benchmark(
         manifest,
@@ -78,8 +76,12 @@ async def train_and_generate_report(
         )
 
     dataset_root = dataset_manager.base_dir / dataset_name / dataset_version
+    from backend.services.classifiers.image_classifier import ImageForensicsClassifier
+    from backend.services.reporting.experiment_reporter import ExperimentReporter
+
     classifier = ImageForensicsClassifier()
     classifier.train(manifest, dataset_root)
+    reporter = ExperimentReporter()
 
     report = reporter.generate_report(
         classifier=classifier,
@@ -126,6 +128,8 @@ async def evaluate_cross_dataset_generalization(
 
     source_root = dataset_manager.base_dir / source_dataset_name / source_dataset_version
     target_root = dataset_manager.base_dir / target_dataset_name / target_dataset_version
+
+    from backend.services.classifiers.image_classifier import ImageForensicsClassifier
 
     classifier = ImageForensicsClassifier()
     classifier.train(source_manifest, source_root)

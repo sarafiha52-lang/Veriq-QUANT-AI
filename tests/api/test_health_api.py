@@ -19,3 +19,11 @@ async def test_health_check_endpoint():
         assert "hardware" in data
         assert "device" in data["hardware"]
         assert "scientific_subsystems" in data
+        vision = data["scientific_subsystems"]["classical_vision"]
+        assert vision["status"] in {"not_loaded", "loading", "ready", "error"}
+        assert "initialization_error" in vision
+        # Container cgroup telemetry is distinct from host RAM telemetry.
+        assert "ram_total_gb" in data["hardware"]
+        assert "container_memory_limit_gb" in data["hardware"]
+        assert "container_memory_current_gb" in data["hardware"]
+        assert "container_memory_available_gb" in data["hardware"]

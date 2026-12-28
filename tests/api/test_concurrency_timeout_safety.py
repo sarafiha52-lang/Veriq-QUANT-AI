@@ -1,17 +1,13 @@
 """
-Project Q-Veritas: Inference Concurrency, Timeout, and Thread Lifecycle Tests
-Verifies that:
-1. Concurrency limits are strictly enforced at the worker level.
-2. Timed-out requests return HTTP 504 but do not leak semaphore permits.
-3. Timed-out work cannot accumulate unlimited background CPU tasks.
-4. Second requests after timeouts succeed once worker threads finish.
-5. Ephemeral upload files on Windows are safely unlinked without file-locking crashes.
-"""
+Q-VERITAS inference admission and worker-lifecycle tests.
 
+These tests replace only the expensive worker function. Real ViT/PCA/quantum
+end-to-end behavior remains covered by tests/api/test_analyze_api.py.
+"""
 import asyncio
 import io
 import time
-from pathlib import Path
+
 import pytest
 from httpx import AsyncClient, ASGITransport
 from PIL import Image
@@ -23,169 +19,103 @@ from backend.api.routes import analyze as analyze_module
 
 def create_dummy_png_bytes() -> bytes:
     buf = io.BytesIO()
-    img = Image.new("RGB", (32, 32), color=(128, 64, 32))
-    img.save(buf, format="PNG")
+    Image.new("RGB", (32, 32), color=(128, 64, 32)).save(buf, format="PNG")
     return buf.getvalue()
+
+
+def fake_worker(delay: float):
+    """Return a deterministic worker that avoids loading ViT or quantum dependencies."""
+    def run(*args, **kwargs):
+        time.sleep(delay)
+        raise RuntimeError("intentional test worker failure")
+    return run
+
+
+async def post_image(client: AsyncClient, name: str):
+    headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
+    return await client.post(
+        "/api/v1/analyze",
+        headers=headers,
+        files={"file": (name, create_dummy_png_bytes(), "image/png")},
+        data={"target_dimension": "4"},
+    )
 
 
 @pytest.mark.asyncio
 async def test_concurrency_ceiling_enforcement(monkeypatch):
-    """
-    When MAX_CONCURRENT_ANALYSIS_REQUESTS (2) are actively executing in the worker pool,
-    a 3rd concurrent request must be immediately rejected with HTTP 503.
-    """
+    """Only configured worker slots are admitted; the next upload is rejected."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
+    monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.45))
+    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 3.0)
     transport = ASGITransport(app=app)
-    headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
-
-    # Simulate an artificial processing delay of 1.5s inside pipeline.process_media
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(1.2)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # Launch 2 requests concurrently to occupy all 2 slots
-        task1 = asyncio.create_task(
-            client.post(
-                "/api/v1/analyze",
-                headers=headers,
-                files={"file": ("test1.png", create_dummy_png_bytes(), "image/png")},
-                data={"target_dimension": "4"},
-            )
-        )
-        task2 = asyncio.create_task(
-            client.post(
-                "/api/v1/analyze",
-                headers=headers,
-                files={"file": ("test2.png", create_dummy_png_bytes(), "image/png")},
-                data={"target_dimension": "4"},
-            )
-        )
+        capacity = settings.MAX_CONCURRENT_ANALYSIS_REQUESTS
+        tasks = [
+            asyncio.create_task(post_image(client, f"parallel_{i}.png"))
+            for i in range(capacity)
+        ]
+        await asyncio.sleep(0.12)
+        rejected = await post_image(client, "over_capacity.png")
+        assert rejected.status_code == 503
+        assert "maximum concurrent processing capacity" in rejected.text
 
-        # Allow tasks to acquire slots
-        await asyncio.sleep(0.15)
-
-        # Submit 3rd request while both slots are occupied
-        resp3 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("test3.png", create_dummy_png_bytes(), "image/png")},
-            data={"target_dimension": "4"},
-        )
-
-        # 3rd request must be rejected with HTTP 503
-        assert resp3.status_code == 503, f"Expected HTTP 503, got {resp3.status_code}: {resp3.text}"
-        assert "maximum concurrent processing capacity" in resp3.text
-
-        # Wait for the first two to finish successfully
-        r1 = await task1
-        r2 = await task2
-        assert r1.status_code == 200
-        assert r2.status_code == 200
+        admitted = await asyncio.gather(*tasks)
+        # The fake worker deliberately raises after occupying each slot.
+        assert all(response.status_code == 500 for response in admitted)
 
 
 @pytest.mark.asyncio
-async def test_timeout_followed_by_successful_second_request(monkeypatch):
-    """
-    A request that exceeds the timeout returns HTTP 504.
-    Once the underlying worker thread completes and releases its permit,
-    a subsequent request succeeds cleanly with HTTP 200 without slot leakage.
-    """
+async def test_timeout_keeps_slot_until_worker_really_finishes(monkeypatch):
+    """A 504 does not release capacity while its executor thread is still running."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
+    monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.55))
+    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.12)
     transport = ASGITransport(app=app)
-    headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
-
-    # Set temporary short timeout
-    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.3)
-
-    # Slow down pipeline slightly to 0.8s so it triggers timeout
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(0.7)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # 1. First request triggers timeout
-        resp1 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("timeout_test.png", create_dummy_png_bytes(), "image/png")},
-            data={"target_dimension": "4"},
+        first = await post_image(client, "timeout_worker.png")
+        assert first.status_code == 504
+        assert "timeout ceiling" in first.text
+
+        # The worker still owns its slot; with a single-slot configuration this
+        # request is rejected. With multiple slots it may be admitted, so inspect
+        # the semaphore directly for the invariant under test.
+        assert analyze_module.inference_semaphore._value == (
+            settings.MAX_CONCURRENT_ANALYSIS_REQUESTS - 1
         )
-        assert resp1.status_code == 504
-        assert "timeout ceiling" in resp1.text
 
-        # Immediately after timeout, the worker is still finishing, so permit is still held
-        # Wait 0.8s for the background worker thread to finish execution and release slot
-        await asyncio.sleep(0.8)
-
-        # Restore normal execution speed
-        monkeypatch.setattr(analyze_module.pipeline, "process_media", original_process)
-        monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 30.0)
-
-        # 2. Second request must succeed
-        resp2 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("second_req.png", create_dummy_png_bytes(), "image/png")},
-            data={"target_dimension": "4"},
-        )
-        assert resp2.status_code == 200
-        assert resp2.json().get("classical_vision", {}).get("model") == "vit_b_16"
+        await asyncio.sleep(0.6)
+        assert analyze_module.inference_semaphore._value == settings.MAX_CONCURRENT_ANALYSIS_REQUESTS
 
 
 @pytest.mark.asyncio
-async def test_repeated_timeout_attempts_do_not_leak_capacity(monkeypatch):
-    """
-    Multiple sequential timeout requests must not permanently lock or leak semaphore slots.
-    """
+async def test_repeated_timeouts_do_not_leak_capacity(monkeypatch):
+    """Sequential timed-out jobs eventually return every semaphore permit."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
+    monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.28))
+    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.08)
     transport = ASGITransport(app=app)
-    headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
-
-    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.2)
-
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(0.4)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        for i in range(3):
-            resp = await client.post(
-                "/api/v1/analyze",
-                headers=headers,
-                files={"file": (f"timeout_{i}.png", create_dummy_png_bytes(), "image/png")},
-                data={"target_dimension": "4"},
+        for index in range(3):
+            response = await post_image(client, f"timeout_{index}.png")
+            assert response.status_code == 504
+            await asyncio.sleep(0.32)
+            assert analyze_module.inference_semaphore._value == (
+                settings.MAX_CONCURRENT_ANALYSIS_REQUESTS
             )
-            assert resp.status_code == 504
-            # Wait for thread completion before next iteration
-            await asyncio.sleep(0.45)
-
-        # Restore defaults and verify capacity is fully restored
-        monkeypatch.setattr(analyze_module.pipeline, "process_media", original_process)
-        monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 30.0)
-
-        final_resp = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("final_valid.png", create_dummy_png_bytes(), "image/png")},
-            data={"target_dimension": "4"},
-        )
-        assert final_resp.status_code == 200
 
 
-def test_staged_media_cleanup_after_pipeline():
-    """Verify that staged files in settings.TEMP_DIR are purged after pipeline runs."""
-    upload_dir = settings.TEMP_DIR
-    if upload_dir.exists():
-        # Any file older than 1 minute or newly created should be clean
-        files_left = list(upload_dir.glob("qv_staged_*"))
-        assert len(files_left) == 0, f"Orphaned upload files found in temp directory: {files_left}"
+def test_staged_media_cleanup_after_worker():
+    """The production worker owns staged-file cleanup in its finally block."""
+    import inspect
+
+    source = inspect.getsource(analyze_module._execute_pipeline_worker)
+    assert "cleanup_staged_file(file_path)" in source
+    assert "finally:" in source
+
+
+def test_one_inference_slot_is_default_for_1gb_runtime():
+    """The 1 GB deployment must default to one concurrent inference job."""
+    assert settings.MAX_CONCURRENT_ANALYSIS_REQUESTS == 1

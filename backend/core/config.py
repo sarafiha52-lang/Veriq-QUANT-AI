@@ -109,7 +109,7 @@ class Settings(BaseSettings):
     # Rate Limiting & Concurrency Guardrails
     RATE_LIMIT_PER_MINUTE: int = 30
     MAX_CONCURRENT_ANALYSIS_REQUESTS: int = 2
-    ANALYSIS_TIMEOUT_SECONDS: float = 30.0
+    ANALYSIS_TIMEOUT_SECONDS: float = 50.0
 
     # Ingestion Constraints
     UPLOAD_MAX_FILE_SIZE_BYTES: int = 20 * 1024 * 1024  # 20 MB

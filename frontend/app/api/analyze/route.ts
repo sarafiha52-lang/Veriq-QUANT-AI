@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getBackendConfig, verifySameOrigin } from "@/lib/bff";
 
 export const dynamic = "force-dynamic";
-
+export const maxDuration = 60;
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
 
 /**
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: forwardHeaders,
       body: formData,
-      signal: AbortSignal.timeout(35000),
+      signal: AbortSignal.timeout(55000),
     });
 
     const data = await response.json().catch(() => ({}));

@@ -1,3 +1,6 @@
+> **Legacy deployment reference — do not use as the current production runbook.**  
+> This document describes an older Cloudflare Quick Tunnel / direct-Netlify flow. The current Railway 1 GB backend start-up, ViT checkpoint cache, and health-check instructions are in [RAILWAY_1GB_DEPLOYMENT.md](RAILWAY_1GB_DEPLOYMENT.md). For the server-side BFF architecture and frontend secrets, see [NETLIFY_DEPLOYMENT_GUIDE.md](NETLIFY_DEPLOYMENT_GUIDE.md). Do not configure browser-visible `NEXT_PUBLIC_*` backend secrets or follow the old `NEXT_PUBLIC_API_URL` instruction below.
+
 # PROJECT Q-VERITAS: LIVE DEMO DEPLOYMENT GUIDE ($0 ZERO-COST ARCHITECTURE)
 **Document Identifier:** QV-DEP-001  
 **Version:** 1.0.0  

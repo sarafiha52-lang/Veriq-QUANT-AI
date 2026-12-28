@@ -70,6 +70,18 @@ inference_executor = concurrent.futures.ThreadPoolExecutor(
 inference_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS)
 
 
+async def _acquire_inference_slot() -> None:
+    """Acquire one shared image/video inference slot or reject promptly."""
+    try:
+        await asyncio.wait_for(inference_semaphore.acquire(), timeout=0.05)
+    except asyncio.TimeoutError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Inference engine is at maximum concurrent processing capacity ({settings.MAX_CONCURRENT_ANALYSIS_REQUESTS} requests). Please retry shortly.",
+            headers={"Retry-After": "5"},
+        )
+
+
 def _execute_pipeline_worker(
     file_path: Path,
     mime_type: str,
@@ -116,35 +128,16 @@ async def analyze_media(
             detail=f"Target dimension must be exactly 4 or 8; received {target_dimension}",
         )
 
-    # 1. Concurrency Check: reject immediately if all worker slots are active
-    if inference_semaphore.locked():
-        logger.warning(
-            f"Inference concurrency ceiling reached ({settings.MAX_CONCURRENT_ANALYSIS_REQUESTS} active). Rejecting request."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Inference engine is at maximum concurrent processing capacity ({settings.MAX_CONCURRENT_ANALYSIS_REQUESTS} requests). Please retry shortly.",
-            headers={"Retry-After": "5"},
-        )
-
+    # Reserve capacity before staging so rejected requests do not consume upload resources.
     staged_path: Optional[Path] = None
     task_submitted_to_worker = False
+    slot_acquired = False
 
     try:
-        # 2. Security Validation & Isolated Staging
+        await _acquire_inference_slot()
+        slot_acquired = True
         staged_path, verified_mime, media_type = await validate_and_stage_upload(file)
         file_sha256 = compute_sha256(staged_path)
-
-        # 3. Acquire concurrency slot (non-blocking with slight margin)
-        try:
-            await asyncio.wait_for(inference_semaphore.acquire(), timeout=0.05)
-        except asyncio.TimeoutError:
-            logger.warning("Inference slot acquisition timed out under concurrent load.")
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Inference engine is at maximum concurrent processing capacity ({settings.MAX_CONCURRENT_ANALYSIS_REQUESTS} requests). Please retry shortly.",
-                headers={"Retry-After": "5"},
-            )
 
         loop = asyncio.get_running_loop()
         future = inference_executor.submit(
@@ -167,7 +160,7 @@ async def analyze_media(
         # 4. Await completion with strict timeout guard
         try:
             result = await asyncio.wait_for(
-                asyncio.wrap_future(future),
+                asyncio.shield(asyncio.wrap_future(future)),
                 timeout=settings.ANALYSIS_TIMEOUT_SECONDS,
             )
             client_ip = request.client.host if request.client else "unknown"
@@ -214,6 +207,16 @@ async def analyze_media(
         # Otherwise, the worker's own finally block handles file cleanup.
         if staged_path and not task_submitted_to_worker:
             cleanup_staged_file(staged_path)
+        if slot_acquired and not task_submitted_to_worker:
+            inference_semaphore.release()
+
+
+def _execute_video_worker(file_path: Path):
+    """Keep staged video available until its inference worker actually finishes."""
+    try:
+        return _get_video_temporal_analyzer().analyze_video(file_path)
+    finally:
+        cleanup_staged_file(file_path)
 
 
 @router.post(
@@ -231,7 +234,12 @@ async def analyze_video_temporal(
     current_user: Optional[UserDocument] = Depends(get_optional_current_user),
 ):
     staged_path: Optional[Path] = None
+    task_submitted_to_worker = False
+    slot_acquired = False
     try:
+        # Image and video share one bounded pool and one admission semaphore.
+        await _acquire_inference_slot()
+        slot_acquired = True
         staged_path, verified_mime, media_type = await validate_and_stage_upload(file)
         file_sha256 = compute_sha256(staged_path)
         if media_type != "video":
@@ -240,13 +248,28 @@ async def analyze_video_temporal(
                 detail=f"Expected video file (.mp4); received media_type='{media_type}' ({verified_mime})",
             )
 
-        # Run analysis in thread pool
         loop = asyncio.get_running_loop()
-        result = await loop.run_in_executor(
-            inference_executor,
-            _get_video_temporal_analyzer().analyze_video,
-            staged_path,
-        )
+        future = inference_executor.submit(_execute_video_worker, staged_path)
+        task_submitted_to_worker = True
+
+        def _on_video_worker_complete(_):
+            loop.call_soon_threadsafe(inference_semaphore.release)
+
+        future.add_done_callback(_on_video_worker_complete)
+        try:
+            result = await asyncio.wait_for(
+                asyncio.shield(asyncio.wrap_future(future)),
+                timeout=settings.ANALYSIS_TIMEOUT_SECONDS,
+            )
+        except asyncio.TimeoutError:
+            logger.error(
+                f"Temporal video analysis timed out after {settings.ANALYSIS_TIMEOUT_SECONDS}s; "
+                "worker retains its slot and staged file until actual completion."
+            )
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=f"Video analysis processing exceeded timeout ceiling of {settings.ANALYSIS_TIMEOUT_SECONDS} seconds.",
+            )
         client_ip = request.client.host if request.client else "unknown"
         await persist_video_analysis(
             result=result,
@@ -270,5 +293,7 @@ async def analyze_video_temporal(
             detail="Internal temporal video analysis error.",
         )
     finally:
-        if staged_path:
+        if staged_path and not task_submitted_to_worker:
             cleanup_staged_file(staged_path)
+        if slot_acquired and not task_submitted_to_worker:
+            inference_semaphore.release()

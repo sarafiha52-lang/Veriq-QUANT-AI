@@ -44,6 +44,7 @@ async def post_image(client: AsyncClient, name: str):
 @pytest.mark.asyncio
 async def test_concurrency_ceiling_enforcement(monkeypatch):
     """Only configured worker slots are admitted; the next upload is rejected."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
     monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.45))
     monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 3.0)
     transport = ASGITransport(app=app)
@@ -67,6 +68,7 @@ async def test_concurrency_ceiling_enforcement(monkeypatch):
 @pytest.mark.asyncio
 async def test_timeout_keeps_slot_until_worker_really_finishes(monkeypatch):
     """A 504 does not release capacity while its executor thread is still running."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
     monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.55))
     monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.12)
     transport = ASGITransport(app=app)
@@ -90,6 +92,7 @@ async def test_timeout_keeps_slot_until_worker_really_finishes(monkeypatch):
 @pytest.mark.asyncio
 async def test_repeated_timeouts_do_not_leak_capacity(monkeypatch):
     """Sequential timed-out jobs eventually return every semaphore permit."""
+    monkeypatch.setattr(analyze_module, "inference_semaphore", asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS))
     monkeypatch.setattr(analyze_module, "_execute_pipeline_worker", fake_worker(0.28))
     monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.08)
     transport = ASGITransport(app=app)

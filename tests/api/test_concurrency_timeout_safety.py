@@ -114,3 +114,8 @@ def test_staged_media_cleanup_after_worker():
     source = inspect.getsource(analyze_module._execute_pipeline_worker)
     assert "cleanup_staged_file(file_path)" in source
     assert "finally:" in source
+
+
+def test_one_inference_slot_is_default_for_1gb_runtime():
+    """The 1 GB deployment must default to one concurrent inference job."""
+    assert settings.MAX_CONCURRENT_ANALYSIS_REQUESTS == 1

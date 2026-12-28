@@ -5,6 +5,7 @@ Audits compute devices (CPU/CUDA) and establishes reproducible execution limits.
 
 from dataclasses import dataclass, asdict
 from typing import Optional, Dict, Any
+from pathlib import Path
 import os
 import psutil
 
@@ -22,9 +23,39 @@ class ExecutionEnvironment:
     cpu_threads: int
     ram_total_gb: float
     ram_available_gb: float
+    container_memory_limit_gb: Optional[float] = None
+    container_memory_current_gb: Optional[float] = None
+    container_memory_available_gb: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
+
+
+def _read_container_memory() -> Dict[str, Optional[float]]:
+    """Read cgroup v2/v1 memory limits; host psutil metrics are not container limits."""
+    candidates = [
+        (Path("/sys/fs/cgroup/memory.max"), Path("/sys/fs/cgroup/memory.current")),
+        (Path("/sys/fs/cgroup/memory/memory.limit_in_bytes"), Path("/sys/fs/cgroup/memory/memory.usage_in_bytes")),
+    ]
+    for limit_path, usage_path in candidates:
+        try:
+            raw_limit = limit_path.read_text().strip()
+            raw_usage = usage_path.read_text().strip()
+            if raw_limit == "max":
+                return {"limit": None, "current": round(int(raw_usage) / (1024 ** 3), 3), "available": None}
+            limit_bytes = int(raw_limit)
+            usage_bytes = int(raw_usage)
+            # cgroup v1 may expose a huge sentinel when no memory cap is set.
+            if limit_bytes >= (1 << 60):
+                return {"limit": None, "current": round(usage_bytes / (1024 ** 3), 3), "available": None}
+            return {
+                "limit": round(limit_bytes / (1024 ** 3), 3),
+                "current": round(usage_bytes / (1024 ** 3), 3),
+                "available": round(max(0, limit_bytes - usage_bytes) / (1024 ** 3), 3),
+            }
+        except (OSError, ValueError):
+            continue
+    return {"limit": None, "current": None, "available": None}
 
 
 def detect_hardware(force_cpu: bool = False) -> ExecutionEnvironment:
@@ -65,6 +96,7 @@ def detect_hardware(force_cpu: bool = False) -> ExecutionEnvironment:
             "PyTorch not yet installed in active environment. Defaulting to CPU detection."
         )
 
+    container_memory = _read_container_memory()
     env = ExecutionEnvironment(
         device=device_str,
         device_name=device_name,
@@ -73,5 +105,8 @@ def detect_hardware(force_cpu: bool = False) -> ExecutionEnvironment:
         cpu_threads=cpu_count,
         ram_total_gb=ram_total,
         ram_available_gb=ram_avail,
+        container_memory_limit_gb=container_memory["limit"],
+        container_memory_current_gb=container_memory["current"],
+        container_memory_available_gb=container_memory["available"],
     )
     return env

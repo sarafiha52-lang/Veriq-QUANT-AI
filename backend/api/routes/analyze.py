@@ -334,7 +334,7 @@ async def submit_analysis_job(
         )
         return JSONResponse(
             status_code=status.HTTP_202_ACCEPTED,
-            content={"job_id": job_id, "status": "processing", "poll_after_ms": 1500},
+            content={"job_id": job_id, "status": "processing", "poll_after_ms": 2500},
         )
     except HTTPException:
         raise

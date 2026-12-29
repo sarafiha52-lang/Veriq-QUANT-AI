@@ -4,6 +4,7 @@ Extracts verified high-dimensional embeddings using torchvision's pretrained ViT
 Enforces evaluation mode and gradient isolation.
 """
 
+from pathlib import Path
 from typing import Tuple, Dict, Any, Optional
 import torch
 import torch.nn as nn

@@ -27,7 +27,6 @@ jobs:
     env:
       PYTHONPATH: .
       ENVIRONMENT: test
-      API_KEY: ${{ secrets.API_KEY }}
       JWT_SECRET_KEY: qv-test-jwt-secret-key-32bytes-long!
 
     steps:

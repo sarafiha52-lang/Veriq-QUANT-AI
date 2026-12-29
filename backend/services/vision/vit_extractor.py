@@ -17,6 +17,33 @@ from .projection import DimensionProjector
 logger = get_logger("vit_extractor")
 
 
+def _load_pretrained_vit_memory_efficient():
+    """Load official ViT-B/16 weights without a duplicate full-size RAM copy."""
+    weights = ViT_B_16_Weights.DEFAULT
+    filename = weights.url.rsplit("/", 1)[-1]
+    checkpoint_dir = Path(torch.hub.get_dir()) / "checkpoints"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint_path = checkpoint_dir / filename
+
+    if not checkpoint_path.exists():
+        hash_prefix = filename.rsplit("-", 1)[-1].split(".", 1)[0]
+        logger.info("Downloading official ViT-B/16 pretrained checkpoint to the Torch cache.")
+        torch.hub.download_url_to_file(weights.url, str(checkpoint_path), hash_prefix=hash_prefix, progress=True)
+
+    try:
+        state_dict = torch.load(checkpoint_path, map_location="cpu", mmap=True, weights_only=True)
+    except TypeError as exc:
+        raise RuntimeError("Memory-efficient ViT loading requires PyTorch mmap and weights_only support.") from exc
+
+    # Meta construction avoids allocating random parameters before checkpoint assignment.
+    with torch.device("meta"):
+        model = vit_b_16(weights=None)
+
+    model.load_state_dict(state_dict, strict=True, assign=True)
+    del state_dict
+    return model
+
+
 class ViTFeatureExtractor:
     """
     Manages the lifecycle and inference execution of the Vision Transformer (ViT-B/16).
@@ -32,9 +59,8 @@ class ViTFeatureExtractor:
 
         logger.info(f"Initializing ViT-B/16 on device: {self.device}")
 
-        # Load torchvision pretrained weights (ImageNet-1K V1)
-        weights = ViT_B_16_Weights.DEFAULT
-        self.model = vit_b_16(weights=weights)
+        # Load official ImageNet-1K V1 weights without duplicating the full checkpoint in RAM.
+        self.model = _load_pretrained_vit_memory_efficient()
 
         # Replace the linear classification head with Identity to extract raw [CLS] embeddings
         self.model.heads = nn.Identity()

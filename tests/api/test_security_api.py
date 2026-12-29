@@ -47,7 +47,7 @@ async def test_auth_invalid_api_key_returns_401():
 
 
 @pytest.mark.asyncio
-async def test_auth_bearer_token_format_accepted():
+async def test_auth_bearer_token_format_accepted(fake_analysis_worker):
     """Requests using standard 'Authorization: Bearer <key>' must be accepted."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -62,7 +62,7 @@ async def test_auth_bearer_token_format_accepted():
 
 
 @pytest.mark.asyncio
-async def test_auth_researcher_jwt_accepted_for_direct_upload():
+async def test_auth_researcher_jwt_accepted_for_direct_upload(fake_analysis_worker):
     """Requests using a valid researcher JWT via 'Authorization: Bearer <jwt>' must be accepted."""
     from backend.core.auth import create_access_token
     token = create_access_token(user_id="researcher-direct-001", email="direct@qveritas.edu", role="researcher")
@@ -79,7 +79,7 @@ async def test_auth_researcher_jwt_accepted_for_direct_upload():
 
 
 @pytest.mark.asyncio
-async def test_concurrency_limit_triggers_503(monkeypatch):
+async def test_concurrency_limit_triggers_503(monkeypatch, fake_analysis_worker):
     """When the inference semaphore is fully occupied, incoming requests receive 503."""
     from backend.api.routes.analyze import inference_semaphore
 
@@ -106,15 +106,19 @@ async def test_concurrency_limit_triggers_503(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_processing_timeout_triggers_504(monkeypatch):
+async def test_processing_timeout_triggers_504(monkeypatch, fake_analysis_worker):
     """When analysis execution exceeds timeout ceiling, a 504 Gateway Timeout is returned."""
     from backend.api.routes import analyze
 
-    def mock_slow_process(*args, **kwargs):
+    def mock_slow_process(file_path, *args, **kwargs):
         import time
-        time.sleep(1.0)
-        raise TimeoutError()
+        try:
+            time.sleep(0.12)
+            raise TimeoutError()
+        finally:
+            analyze.cleanup_staged_file(file_path)
 
+    monkeypatch.setattr(analyze, "_execute_pipeline_worker", mock_slow_process)
     monkeypatch.setattr(analyze.settings, "ANALYSIS_TIMEOUT_SECONDS", 0.05)
 
     transport = ASGITransport(app=app)
@@ -128,6 +132,8 @@ async def test_processing_timeout_triggers_504(monkeypatch):
             )
         assert response.status_code == 504
         assert "timeout ceiling" in response.json()["detail"]
+        # Let the worker finish before this test's event loop closes.
+        await asyncio.sleep(0.15)
 
 
 @pytest.mark.asyncio
@@ -158,7 +164,7 @@ async def test_ephemeral_file_purged_on_error():
 
 
 @pytest.mark.asyncio
-async def test_video_processing_pipeline():
+async def test_video_processing_pipeline(fake_analysis_worker):
     """Verifies that MP4 video processing runs through the authenticated API."""
     if not SAMPLE_VIDEO.exists():
         pytest.skip("sample.mp4 not found")

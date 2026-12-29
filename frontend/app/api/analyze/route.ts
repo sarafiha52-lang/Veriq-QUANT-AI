@@ -72,12 +72,12 @@ export async function POST(request: NextRequest) {
       forwardHeaders["X-User-Token"] = userToken;
     }
 
-    // Forward multipart form data to FastAPI backend with authenticated server header and 35s timeout
-    const response = await fetch(`${backendUrl}/api/v1/analyze`, {
+    // Queue multipart upload with FastAPI; poll the job separately so no serverless request waits for inference
+    const response = await fetch(`${backendUrl}/api/v1/analyze/jobs`, {
       method: "POST",
       headers: forwardHeaders,
       body: formData,
-      signal: AbortSignal.timeout(55000),
+      signal: AbortSignal.timeout(25000),
     });
 
     const data = await response.json().catch(() => ({}));

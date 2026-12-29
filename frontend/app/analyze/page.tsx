@@ -125,7 +125,7 @@ export default function AnalyzePage() {
       // Poll short serverless requests while Railway performs CPU-bound ViT/VQC inference.
       let completedResult: AnalysisResult | null = null;
       for (let attempt = 0; attempt < 120; attempt += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 2500));
         const statusRes = await fetch(
           `/api/analyze/status?job_id=${encodeURIComponent(queued.job_id)}`,
           { method: "GET", cache: "no-store" }

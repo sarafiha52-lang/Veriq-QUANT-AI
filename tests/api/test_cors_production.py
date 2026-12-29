@@ -121,7 +121,7 @@ def test_cors_rejects_wildcard():
 def test_production_enforces_secrets_and_mongodb():
     """Production mode must fail closed if default dev secrets or empty MONGODB_URI are used."""
     with pytest.raises(ValueError, match="Default development API key"):
-        Settings(ENVIRONMENT="production", _env_file=None)
+        Settings(ENVIRONMENT="production", API_KEY="qv-academic-research-key-2026", _env_file=None)
 
     with pytest.raises(ValueError, match="Default development JWT secret"):
         Settings(

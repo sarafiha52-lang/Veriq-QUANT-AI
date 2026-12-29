@@ -77,6 +77,11 @@ async def _noop_persist(**kwargs):
 
 
 def install_fake_pipeline(monkeypatch, delay: float = 0.0) -> FakePipeline:
+    monkeypatch.setattr(
+        analyze_module,
+        "inference_semaphore",
+        asyncio.Semaphore(settings.MAX_CONCURRENT_ANALYSIS_REQUESTS),
+    )
     pipeline = FakePipeline(delay=delay)
     monkeypatch.setattr(analyze_module, "_get_pipeline", lambda: pipeline)
     monkeypatch.setattr(analyze_module, "persist_image_analysis", _noop_persist)

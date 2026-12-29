@@ -1,17 +1,12 @@
 """
-Project Q-Veritas: Inference Concurrency, Timeout, and Thread Lifecycle Tests
-Verifies that:
-1. Concurrency limits are strictly enforced at the worker level.
-2. Timed-out requests return HTTP 504 but do not leak semaphore permits.
-3. Timed-out work cannot accumulate unlimited background CPU tasks.
-4. Second requests after timeouts succeed once worker threads finish.
-5. Ephemeral upload files on Windows are safely unlinked without file-locking crashes.
+Project Q-Veritas: Inference Concurrency, Timeout, and Async Job Lifecycle Tests.
+Uses a deterministic fake pipeline so API lifecycle tests never download or load ViT weights.
 """
-
 import asyncio
 import io
 import time
 from pathlib import Path
+
 import pytest
 from httpx import AsyncClient, ASGITransport
 from PIL import Image
@@ -19,173 +14,196 @@ from PIL import Image
 from backend.main import app
 from backend.core.config import settings
 from backend.api.routes import analyze as analyze_module
+from backend.schemas.analysis import AnalysisResult, AnalysisExecutionTimings, ScientificEvaluation
+from backend.schemas.media import MediaMetadata
+from backend.schemas.vision import ViTFeatureResponse, TensorStats
+from backend.schemas.compression import CompressionResponse
+from backend.schemas.quantum import QuantumAnalyticsResponse
 
 
 def create_dummy_png_bytes() -> bytes:
     buf = io.BytesIO()
-    img = Image.new("RGB", (32, 32), color=(128, 64, 32))
-    img.save(buf, format="PNG")
+    Image.new("RGB", (32, 32), color=(128, 64, 32)).save(buf, format="PNG")
     return buf.getvalue()
+
+
+def build_fake_result() -> AnalysisResult:
+    return AnalysisResult(
+        analysis_id="qv-test-analysis",
+        timestamp="2026-12-29T00:00:00+00:00",
+        media_metadata=MediaMetadata(
+            filename="test.png", mime_type="image/png", file_size_bytes=100,
+            media_type="image", dimensions=(32, 32),
+        ),
+        classical_vision=ViTFeatureResponse(
+            model="vit_b_16", native_feature_dim=768, extracted_shape=[1, 768],
+            l2_norm=1.0, projection_applied=False, intermediate_dim=None,
+            feature_summary=TensorStats(mean=0.0, std=1.0, min_val=-1.0, max_val=1.0),
+        ),
+        compression=CompressionResponse(
+            method="PCA", target_dim=4, compressed_shape=[1, 4],
+            latent_vector=[0.1, 0.2, 0.3, 0.4],
+        ),
+        quantum_analytics=QuantumAnalyticsResponse(
+            simulator_backend="default.qubit", qubit_count=4,
+            ansatz="StronglyEntanglingLayers", layers=2,
+            measurement_observables=["Z0", "Z1", "Z2", "Z3"],
+            expectation_values=[0.1, 0.2, 0.3, 0.4], execution_time_ms=1.0,
+        ),
+        scientific_evaluation=ScientificEvaluation(
+            classification_label="EXPLORATORY_RESEARCH_RECORD",
+            reference_distance_mahalanobis=0.1, anomaly_score_normalized=0.2,
+            baseline_comparison={"confidence": 0.8, "entropy": 0.2},
+        ),
+        execution_timings=AnalysisExecutionTimings(
+            validation_ms=1.0, ingestion_ms=1.0, vit_extraction_ms=1.0,
+            compression_ms=1.0, quantum_circuit_ms=1.0, total_ms=5.0,
+        ),
+    )
+
+
+class FakePipeline:
+    def __init__(self, delay: float = 0.0):
+        self.delay = delay
+
+    def process_media(self, **kwargs):
+        if self.delay:
+            time.sleep(self.delay)
+        return build_fake_result()
+
+
+async def _noop_persist(**kwargs):
+    return None
+
+
+def install_fake_pipeline(monkeypatch, delay: float = 0.0) -> FakePipeline:
+    pipeline = FakePipeline(delay=delay)
+    monkeypatch.setattr(analyze_module, "_get_pipeline", lambda: pipeline)
+    monkeypatch.setattr(analyze_module, "persist_image_analysis", _noop_persist)
+    return pipeline
 
 
 @pytest.mark.asyncio
 async def test_concurrency_ceiling_enforcement(monkeypatch):
-    """
-    When MAX_CONCURRENT_ANALYSIS_REQUESTS (2) are actively executing in the worker pool,
-    a 3rd concurrent request must be immediately rejected with HTTP 503.
-    """
+    """A third request is rejected while both configured worker slots are occupied."""
+    pipeline = install_fake_pipeline(monkeypatch, delay=1.2)
     transport = ASGITransport(app=app)
     headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
 
-    # Simulate an artificial processing delay of 1.5s inside pipeline.process_media
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(1.2)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
-
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # Launch 2 requests concurrently to occupy all 2 slots
-        task1 = asyncio.create_task(
-            client.post(
-                "/api/v1/analyze",
-                headers=headers,
-                files={"file": ("test1.png", create_dummy_png_bytes(), "image/png")},
+        tasks = [
+            asyncio.create_task(client.post(
+                "/api/v1/analyze", headers=headers,
+                files={"file": (f"test{i}.png", create_dummy_png_bytes(), "image/png")},
                 data={"target_dimension": "4"},
-            )
-        )
-        task2 = asyncio.create_task(
-            client.post(
-                "/api/v1/analyze",
-                headers=headers,
-                files={"file": ("test2.png", create_dummy_png_bytes(), "image/png")},
-                data={"target_dimension": "4"},
-            )
-        )
-
-        # Allow tasks to acquire slots
+            ))
+            for i in (1, 2)
+        ]
         await asyncio.sleep(0.15)
-
-        # Submit 3rd request while both slots are occupied
         resp3 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
+            "/api/v1/analyze", headers=headers,
             files={"file": ("test3.png", create_dummy_png_bytes(), "image/png")},
             data={"target_dimension": "4"},
         )
-
-        # 3rd request must be rejected with HTTP 503
-        assert resp3.status_code == 503, f"Expected HTTP 503, got {resp3.status_code}: {resp3.text}"
+        assert resp3.status_code == 503
         assert "maximum concurrent processing capacity" in resp3.text
-
-        # Wait for the first two to finish successfully
-        r1 = await task1
-        r2 = await task2
+        r1, r2 = await asyncio.gather(*tasks)
         assert r1.status_code == 200
         assert r2.status_code == 200
+    pipeline.delay = 0.0
 
 
 @pytest.mark.asyncio
 async def test_timeout_followed_by_successful_second_request(monkeypatch):
-    """
-    A request that exceeds the timeout returns HTTP 504.
-    Once the underlying worker thread completes and releases its permit,
-    a subsequent request succeeds cleanly with HTTP 200 without slot leakage.
-    """
+    """A timed-out HTTP request does not cancel or leak its underlying worker slot."""
+    pipeline = install_fake_pipeline(monkeypatch, delay=0.7)
+    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.3)
     transport = ASGITransport(app=app)
     headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
 
-    # Set temporary short timeout
-    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.3)
-
-    # Slow down pipeline slightly to 0.8s so it triggers timeout
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(0.7)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
-
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        # 1. First request triggers timeout
         resp1 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("timeout_test.png", create_dummy_png_bytes(), "image/png")},
+            "/api/v1/analyze", headers=headers,
+            files={"file": ("timeout.png", create_dummy_png_bytes(), "image/png")},
             data={"target_dimension": "4"},
         )
         assert resp1.status_code == 504
         assert "timeout ceiling" in resp1.text
-
-        # Immediately after timeout, the worker is still finishing, so permit is still held
-        # Wait 0.8s for the background worker thread to finish execution and release slot
         await asyncio.sleep(0.8)
 
-        # Restore normal execution speed
-        monkeypatch.setattr(analyze_module.pipeline, "process_media", original_process)
+        pipeline.delay = 0.0
         monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 30.0)
-
-        # 2. Second request must succeed
         resp2 = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("second_req.png", create_dummy_png_bytes(), "image/png")},
+            "/api/v1/analyze", headers=headers,
+            files={"file": ("second.png", create_dummy_png_bytes(), "image/png")},
             data={"target_dimension": "4"},
         )
         assert resp2.status_code == 200
-        assert resp2.json().get("classical_vision", {}).get("model") == "vit_b_16"
+        assert resp2.json()["classical_vision"]["model"] == "vit_b_16"
 
 
 @pytest.mark.asyncio
 async def test_repeated_timeout_attempts_do_not_leak_capacity(monkeypatch):
-    """
-    Multiple sequential timeout requests must not permanently lock or leak semaphore slots.
-    """
+    """Repeated timed-out jobs release their permits after the worker actually exits."""
+    pipeline = install_fake_pipeline(monkeypatch, delay=0.4)
+    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.2)
     transport = ASGITransport(app=app)
     headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
-
-    monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 0.2)
-
-    original_process = analyze_module.pipeline.process_media
-
-    def slow_process(*args, **kwargs):
-        time.sleep(0.4)
-        return original_process(*args, **kwargs)
-
-    monkeypatch.setattr(analyze_module.pipeline, "process_media", slow_process)
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         for i in range(3):
             resp = await client.post(
-                "/api/v1/analyze",
-                headers=headers,
+                "/api/v1/analyze", headers=headers,
                 files={"file": (f"timeout_{i}.png", create_dummy_png_bytes(), "image/png")},
                 data={"target_dimension": "4"},
             )
             assert resp.status_code == 504
-            # Wait for thread completion before next iteration
             await asyncio.sleep(0.45)
 
-        # Restore defaults and verify capacity is fully restored
-        monkeypatch.setattr(analyze_module.pipeline, "process_media", original_process)
+        pipeline.delay = 0.0
         monkeypatch.setattr(settings, "ANALYSIS_TIMEOUT_SECONDS", 30.0)
-
         final_resp = await client.post(
-            "/api/v1/analyze",
-            headers=headers,
-            files={"file": ("final_valid.png", create_dummy_png_bytes(), "image/png")},
+            "/api/v1/analyze", headers=headers,
+            files={"file": ("final.png", create_dummy_png_bytes(), "image/png")},
             data={"target_dimension": "4"},
         )
         assert final_resp.status_code == 200
 
 
+@pytest.mark.asyncio
+async def test_async_job_submission_and_polling(monkeypatch):
+    """The async endpoint returns quickly and exposes the completed result via polling."""
+    install_fake_pipeline(monkeypatch, delay=0.05)
+    transport = ASGITransport(app=app)
+    headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
+
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        submitted = await client.post(
+            "/api/v1/analyze/jobs", headers=headers,
+            files={"file": ("queued.png", create_dummy_png_bytes(), "image/png")},
+            data={"target_dimension": "4"},
+        )
+        assert submitted.status_code == 202
+        job_id = submitted.json()["job_id"]
+
+        status_response = None
+        for _ in range(40):
+            status_response = await client.get(
+                f"/api/v1/analyze/jobs/{job_id}", headers=headers
+            )
+            assert status_response.status_code == 200
+            if status_response.json()["status"] == "completed":
+                break
+            await asyncio.sleep(0.025)
+
+        assert status_response is not None
+        assert status_response.json()["status"] == "completed"
+        assert status_response.json()["result"]["classical_vision"]["model"] == "vit_b_16"
+
+
 def test_staged_media_cleanup_after_pipeline():
-    """Verify that staged files in settings.TEMP_DIR are purged after pipeline runs."""
+    """Verify that staged files are removed after worker execution."""
     upload_dir = settings.TEMP_DIR
     if upload_dir.exists():
-        # Any file older than 1 minute or newly created should be clean
         files_left = list(upload_dir.glob("qv_staged_*"))
-        assert len(files_left) == 0, f"Orphaned upload files found in temp directory: {files_left}"
+        assert len(files_left) == 0, f"Orphaned upload files found: {files_left}"

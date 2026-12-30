@@ -8,6 +8,7 @@ from fastapi import APIRouter
 from backend.core.config import settings
 from backend.core.database import get_db_state, is_db_connected, ping_db
 from backend.core.hardware import detect_hardware
+from backend.api.routes.analyze import get_pipeline_status
 
 router = APIRouter(tags=["Health & Telemetry"])
 
@@ -27,6 +28,7 @@ async def health_check():
         await ping_db()
 
     db_state = get_db_state()
+    pipeline_state = get_pipeline_status()
     overall_status = "degraded" if db_state == "unavailable" else "healthy"
 
     return {
@@ -46,7 +48,8 @@ async def health_check():
             "classical_vision": {
                 "model": "vit_b_16",
                 "native_dimension": 768,
-                "status": "operational",
+                "status": pipeline_state["status"],
+                "initialization_error": pipeline_state["error"],
             },
             "compression_pca": {
                 "d4_artifact_ready": pca_d4_ready,

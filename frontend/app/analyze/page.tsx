@@ -117,9 +117,40 @@ export default function AnalyzePage() {
         throw new Error(errMsg);
       }
 
-      const data: AnalysisResult = await res.json();
-      setResult(data);
-      addRecord(data);
+      const queued = await res.json();
+      if (res.status !== 202 || !queued.job_id) {
+        throw new Error(queued.detail || "Backend did not return a valid analysis job.");
+      }
+
+      // Poll short serverless requests while Railway performs CPU-bound ViT/VQC inference.
+      let completedResult: AnalysisResult | null = null;
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        const statusRes = await fetch(
+          `/api/analyze/status?job_id=${encodeURIComponent(queued.job_id)}`,
+          { method: "GET", cache: "no-store" }
+        );
+        if (!statusRes.ok) {
+          const statusError = await statusRes.json().catch(() => ({}));
+          if (statusRes.status === 502 || statusRes.status === 504) continue;
+          throw new Error(statusError.detail || `Analysis status check failed (HTTP ${statusRes.status}).`);
+        }
+
+        const job = await statusRes.json();
+        if (job.status === "completed" && job.result) {
+          completedResult = job.result as AnalysisResult;
+          break;
+        }
+        if (job.status === "failed") {
+          throw new Error(job.detail || "The analysis worker could not process this image.");
+        }
+      }
+
+      if (!completedResult) {
+        throw new Error("Analysis is taking longer than expected. Please retry; the server may still be processing the job.");
+      }
+      setResult(completedResult);
+      addRecord(completedResult);
     } catch (err: any) {
       setError(err.message || "Failed to execute media analysis pipeline.");
     } finally {
@@ -288,7 +319,7 @@ export default function AnalyzePage() {
                 className="w-full text-xs font-semibold py-2.5"
               >
                 <Play className="w-3.5 h-3.5 mr-1" />
-                <span>Execute Quantum Forensic Pipeline</span>
+                <span>{loading ? "Analyzing Media..." : "Execute Quantum Forensic Pipeline"}</span>
               </Button>
 
               {/* Error Alert Banner */}

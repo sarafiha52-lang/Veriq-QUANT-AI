@@ -14,7 +14,7 @@ AUTH_HEADERS = {"X-API-Key": settings.API_KEY}
 
 
 @pytest.mark.asyncio
-async def test_analyze_valid_image_d4():
+async def test_analyze_valid_image_d4(fake_analysis_worker):
     sample_path = settings.PROJECT_ROOT / "data" / "samples" / "sample.jpg"
     assert sample_path.exists(), "Sample test image must exist"
 
@@ -45,7 +45,7 @@ async def test_analyze_valid_image_d4():
 
 
 @pytest.mark.asyncio
-async def test_analyze_valid_image_d8():
+async def test_analyze_valid_image_d8(fake_analysis_worker):
     sample_path = settings.PROJECT_ROOT / "data" / "samples" / "sample.jpg"
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:

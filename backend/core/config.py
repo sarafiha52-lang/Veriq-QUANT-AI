@@ -108,7 +108,8 @@ class Settings(BaseSettings):
 
     # Rate Limiting & Concurrency Guardrails
     RATE_LIMIT_PER_MINUTE: int = 30
-    MAX_CONCURRENT_ANALYSIS_REQUESTS: int = 2
+    # Conservative default for the 1 GB CPU deployment; larger hosts may override via env.
+    MAX_CONCURRENT_ANALYSIS_REQUESTS: int = 1
     ANALYSIS_TIMEOUT_SECONDS: float = 50.0
 
     # Ingestion Constraints

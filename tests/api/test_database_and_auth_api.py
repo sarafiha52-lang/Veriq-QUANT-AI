@@ -279,6 +279,19 @@ async def test_analysis_persistence_and_history_isolation(mock_db):
         assert h1.json()["count"] == 1
         assert h1.json()["records"][0]["id"] == "ana-test-uuid-001"
 
+        # Detail read must serialize Beanie ObjectIds safely for JSON clients.
+        detail = await ac.get(
+            "/api/v1/history/ana-test-uuid-001",
+            headers={**headers, "X-User-Token": t1},
+        )
+        assert detail.status_code == 200
+        detail_data = detail.json()
+        assert detail_data["record"]["id"] == "ana-test-uuid-001"
+        assert detail_data["prediction"]["analysis_id"] == "ana-test-uuid-001"
+        assert detail_data["quantum_job"]["analysis_id"] == "ana-test-uuid-001"
+        assert "id" not in detail_data["prediction"]
+        assert "id" not in detail_data["quantum_job"]
+
         # User 2 cannot see or delete User 1's record
         h2 = await ac.get("/api/v1/history", headers={**headers, "X-User-Token": t2})
         assert h2.status_code == 200

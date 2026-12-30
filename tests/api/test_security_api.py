@@ -83,9 +83,10 @@ async def test_concurrency_limit_triggers_503(monkeypatch, fake_analysis_worker)
     """When the inference semaphore is fully occupied, incoming requests receive 503."""
     from backend.api.routes.analyze import inference_semaphore
 
-    # Acquire all permits
-    await inference_semaphore.acquire()
-    await inference_semaphore.acquire()
+    # Acquire every configured permit (the 1 GB deployment defaults to one worker).
+    capacity = settings.MAX_CONCURRENT_ANALYSIS_REQUESTS
+    for _ in range(capacity):
+        await inference_semaphore.acquire()
 
     try:
         transport = ASGITransport(app=app)
@@ -100,9 +101,9 @@ async def test_concurrency_limit_triggers_503(monkeypatch, fake_analysis_worker)
             assert response.status_code == 503
             assert "maximum concurrent processing capacity" in response.json()["detail"]
     finally:
-        # Release permits
-        inference_semaphore.release()
-        inference_semaphore.release()
+        # Release exactly the permits acquired above.
+        for _ in range(capacity):
+            inference_semaphore.release()
 
 
 @pytest.mark.asyncio

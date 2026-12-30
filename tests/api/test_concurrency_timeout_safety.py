@@ -94,6 +94,7 @@ async def test_concurrency_ceiling_enforcement(monkeypatch):
     pipeline = install_fake_pipeline(monkeypatch, delay=1.2)
     transport = ASGITransport(app=app)
     headers = {settings.API_KEY_HEADER_NAME: settings.API_KEY}
+    capacity = settings.MAX_CONCURRENT_ANALYSIS_REQUESTS
 
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         tasks = [
@@ -102,19 +103,18 @@ async def test_concurrency_ceiling_enforcement(monkeypatch):
                 files={"file": (f"test{i}.png", create_dummy_png_bytes(), "image/png")},
                 data={"target_dimension": "4"},
             ))
-            for i in (1, 2)
+            for i in range(capacity)
         ]
         await asyncio.sleep(0.15)
-        resp3 = await client.post(
+        rejected = await client.post(
             "/api/v1/analyze", headers=headers,
-            files={"file": ("test3.png", create_dummy_png_bytes(), "image/png")},
+            files={"file": ("over_capacity.png", create_dummy_png_bytes(), "image/png")},
             data={"target_dimension": "4"},
         )
-        assert resp3.status_code == 503
-        assert "maximum concurrent processing capacity" in resp3.text
-        r1, r2 = await asyncio.gather(*tasks)
-        assert r1.status_code == 200
-        assert r2.status_code == 200
+        assert rejected.status_code == 503
+        assert "maximum concurrent processing capacity" in rejected.text
+        admitted = await asyncio.gather(*tasks)
+        assert all(response.status_code == 200 for response in admitted)
     pipeline.delay = 0.0
 
 

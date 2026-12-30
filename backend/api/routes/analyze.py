@@ -41,16 +41,31 @@ router = APIRouter(tags=["Analysis Engine"])
 
 _service_init_lock = threading.Lock()
 _pipeline = None
+_pipeline_status = "not_loaded"
+_pipeline_error = None
 _video_temporal_analyzer = None
 
 
+def get_pipeline_status():
+    """Return lazy pipeline lifecycle state without triggering model initialization."""
+    return {"status": _pipeline_status, "error": _pipeline_error}
+
+
 def _get_pipeline():
-    global _pipeline
+    global _pipeline, _pipeline_status, _pipeline_error
     if _pipeline is None:
         with _service_init_lock:
             if _pipeline is None:
-                from backend.pipelines.hybrid_pipeline import HybridAnalysisPipeline
-                _pipeline = HybridAnalysisPipeline()
+                _pipeline_status = "loading"
+                try:
+                    from backend.pipelines.hybrid_pipeline import HybridAnalysisPipeline
+                    _pipeline = HybridAnalysisPipeline()
+                    _pipeline_status = "ready"
+                    _pipeline_error = None
+                except Exception as exc:
+                    _pipeline_status = "error"
+                    _pipeline_error = type(exc).__name__
+                    raise
     return _pipeline
 
 

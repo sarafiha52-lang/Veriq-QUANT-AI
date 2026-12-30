@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getBackendConfig } from "@/lib/bff";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 20;
 
 /**
  * BFF Server-Side Proxy for System Health & Subsystem Diagnostics.

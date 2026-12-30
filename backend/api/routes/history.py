@@ -104,8 +104,8 @@ async def get_history_item(
 
     return {
         "record": _serialize_summary(doc, pred),
-        "prediction": pred.model_dump() if pred else None,
-        "quantum_job": qjob.model_dump() if qjob else None,
+        "prediction": pred.model_dump(mode="json", exclude={"id"}) if pred else None,
+        "quantum_job": qjob.model_dump(mode="json", exclude={"id"}) if qjob else None,
     }
 
 

@@ -20,6 +20,10 @@ on:
       - 'requirements.txt'
       - '.github/workflows/backend-ci.yml'
 
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Backend Test Suite & Quality Checks

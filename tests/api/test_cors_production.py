@@ -127,6 +127,8 @@ def test_production_enforces_secrets_and_mongodb():
         Settings(
             ENVIRONMENT="production",
             API_KEY=_PROD_SECRETS["API_KEY"],
+            JWT_SECRET_KEY="qv-dev-jwt-secret-change-in-production",
+            MONGODB_URI=_PROD_SECRETS["MONGODB_URI"],
             _env_file=None,
         )
 

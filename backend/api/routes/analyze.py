@@ -356,6 +356,7 @@ async def submit_analysis_job(
 @limiter.limit(f"{settings.RATE_LIMIT_PER_MINUTE}/minute")
 async def get_analysis_job_status(
     request: Request,
+    response: Response,
     job_id: str,
     api_key: str = Depends(require_api_key),
 ):

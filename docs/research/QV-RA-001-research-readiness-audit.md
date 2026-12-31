@@ -84,3 +84,16 @@ This document is based on static source inspection. It does not assert that Face
 ## Next implementation phase
 
 Create a versioned branch with tests for PCA corpus selection, Qiskit marginal extraction, dynamic class count, and group-level PCA partitioning. Review and merge those changes only after the regression tests pass.
+
+
+## Implementation update — 2026-12-31
+
+The following targeted corrections have been committed to this audit branch:
+
+- Qiskit statevector features now calculate per-qubit P(1) marginals by summing all basis-state probabilities with Qiskit's little-endian bit indexing. Regression tests cover a computational-basis state and a Bell state.
+- The comparative benchmark selects synthetic PCA only for the named synthetic calibration dataset; other dataset manifests require the provenance-checked empirical natural-media PCA artifact.
+- The trainable PennyLane VQC derives its output dimension from the training labels, encodes arbitrary class labels, rejects test labels absent from training, and fails closed on non-finite gradients.
+- Benchmark conclusions report the actual number of evaluated model configurations rather than a fixed count.
+- Group stratification now uses each source's complete label signature instead of silently assigning a multi-label source to its alphabetically first label. A regression test verifies mixed-label source isolation.
+
+These are code-level corrections, not empirical validation. The natural PCA fitting script still needs a manifest-driven, source-group-aware fitting workflow before empirical PCA calibration can be considered leakage-controlled. No FaceForensics++ or Celeb-DF v2 experiment has been run as part of this update.

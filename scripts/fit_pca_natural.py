@@ -26,6 +26,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from backend.core.config import settings
 from backend.core.logging import setup_logging, get_logger
 from backend.services.vision.vit_extractor import ViTFeatureExtractor
+from backend.schemas.dataset import DatasetManifest
 
 setup_logging("INFO")
 logger = get_logger("fit_pca_natural")
@@ -42,6 +43,12 @@ def parse_args():
         help="Path to directory containing approved natural reference images (.png, .jpg, .jpeg).",
     )
     parser.add_argument(
+        "--manifest-path",
+        type=Path,
+        required=True,
+        help="Dataset manifest JSON containing source-group-isolated train/validation/test IDs.",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=settings.PCA_MODEL_DIR,
@@ -51,7 +58,7 @@ def parse_args():
         "--train-split-ratio",
         type=float,
         default=0.8,
-        help="Fraction of reference samples allocated to the reference fitting split (default: 0.8).",
+        help="Deprecated; split membership is now taken exclusively from the source-isolated manifest.",
     )
     parser.add_argument(
         "--dataset-provenance",
@@ -85,12 +92,62 @@ def extract_features_from_files(
                 feats, _ = extractor.extract_features(t, apply_512_projection=False)
                 feature_list.append(feats.squeeze(0).numpy())
         except Exception as e:
-            logger.warning(f"Skipping corrupt or unreadable image {p.name}: {e}")
+            raise ValueError(
+                f"Reference image could not be processed; refusing a partial PCA fit: {p}"
+            ) from e
 
     if not feature_list:
         raise ValueError("Zero valid images could be processed from the provided input path.")
 
     return np.stack(feature_list, axis=0)
+
+
+def verify_manifest_image_file(item, candidate: Path, dataset_root: Path) -> None:
+    """Verify path containment, supported format, size, and SHA-256 against the manifest."""
+    resolved_root = dataset_root.resolve()
+    resolved_candidate = candidate.resolve()
+    try:
+        resolved_candidate.relative_to(resolved_root)
+    except ValueError as exc:
+        raise ValueError(
+            f"Manifest path escapes dataset root: {item.relative_path}"
+        ) from exc
+
+    if resolved_candidate.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+        raise ValueError(f"Manifest image has unsupported format: {resolved_candidate}")
+    if not resolved_candidate.is_file():
+        raise ValueError(f"Manifest image is missing: {resolved_candidate}")
+    if resolved_candidate.stat().st_size != item.file_size_bytes:
+        raise ValueError(
+            f"Manifest file-size mismatch for {item.item_id}: "
+            f"expected {item.file_size_bytes}, found {resolved_candidate.stat().st_size}"
+        )
+
+    digest = hashlib.sha256()
+    with resolved_candidate.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest().lower() != item.sha256.lower():
+        raise ValueError(f"Manifest SHA-256 mismatch for item {item.item_id}")
+
+
+def ensure_output_paths_available(output_dir: Path) -> None:
+    """Fail closed rather than replacing any previously generated PCA artifact."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    expected_paths = [
+        output_dir / f"pca_natural_vit_d{dim}.joblib"
+        for dim in (4, 8)
+    ] + [
+        output_dir / f"pca_natural_vit_d{dim}.meta.json"
+        for dim in (4, 8)
+    ]
+    existing = [path for path in expected_paths if path.exists()]
+    if existing:
+        names = ", ".join(path.name for path in existing)
+        raise FileExistsError(
+            "Refusing to overwrite existing natural PCA outputs: "
+            f"{names}. Choose a new --output-dir to preserve prior artifacts."
+        )
 
 
 def main():
@@ -99,37 +156,86 @@ def main():
     logger.info("Project Q-Veritas: Natural Image PCA Calibration Pipeline")
     logger.info(f"Dataset Provenance: {args.dataset_provenance}")
     logger.info(f"Data Source Directory: {args.data_dir}")
-    logger.info(f"Seed: {args.seed} | Train Split Ratio: {args.train_split_ratio}")
+    logger.info(f"Seed: {args.seed} | Split membership: verified dataset manifest")
     logger.info("=" * 60)
 
     if not args.data_dir.exists():
         logger.error(f"Provided dataset directory does not exist: {args.data_dir}")
         sys.exit(1)
 
-    all_files = sorted(
-        [p for p in args.data_dir.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")]
-    )
-    total_count = len(all_files)
-    logger.info(f"Discovered {total_count} candidate images in {args.data_dir}")
+    if not args.manifest_path.is_file():
+        logger.error(f"Dataset manifest does not exist: {args.manifest_path}")
+        sys.exit(1)
 
-    if total_count < 20:
+    try:
+        manifest = DatasetManifest.model_validate_json(
+            args.manifest_path.read_text(encoding="utf-8")
+        )
+    except Exception as exc:
+        logger.error(f"Dataset manifest is invalid: {exc}")
+        sys.exit(1)
+
+    if manifest.splits is None or not manifest.splits.leakage_check_passed:
+        logger.error("A manifest with verified source-group splits is required for empirical PCA fitting.")
+        sys.exit(1)
+
+    split_ids = {
+        "train": set(manifest.splits.train_ids),
+        "validation": set(manifest.splits.val_ids),
+        "test": set(manifest.splits.test_ids),
+    }
+    if not split_ids["train"] or not split_ids["validation"]:
+        logger.error("Manifest must contain non-empty train and validation partitions.")
+        sys.exit(1)
+    if (split_ids["train"] & split_ids["validation"]) or (split_ids["train"] & split_ids["test"]) or (split_ids["validation"] & split_ids["test"]):
+        logger.error("Manifest item IDs overlap across splits.")
+        sys.exit(1)
+
+    item_by_id = {item.item_id: item for item in manifest.items}
+    if len(item_by_id) != len(manifest.items):
+        logger.error("Manifest contains duplicate item_id values.")
+        sys.exit(1)
+    missing_ids = (split_ids["train"] | split_ids["validation"] | split_ids["test"]) - set(item_by_id)
+    if missing_ids:
+        logger.error(f"Manifest split references unknown item IDs: {sorted(missing_ids)[:5]}")
+        sys.exit(1)
+
+    def resolve_split_files(item_ids):
+        paths = []
+        source_ids = set()
+        for item_id in sorted(item_ids):
+            item = item_by_id[item_id]
+            if item.media_type != "image":
+                continue
+            candidate = args.data_dir / item.relative_path
+            verify_manifest_image_file(item, candidate, args.data_dir)
+            paths.append(candidate.resolve())
+            source_ids.add(item.source_id)
+        return paths, source_ids
+
+    train_files, train_sources = resolve_split_files(split_ids["train"])
+    val_files, val_sources = resolve_split_files(split_ids["validation"])
+    _, test_sources = resolve_split_files(split_ids["test"])
+    if train_sources & val_sources or train_sources & test_sources or val_sources & test_sources:
+        logger.error("Source IDs overlap across manifest partitions; refusing PCA fit.")
+        sys.exit(1)
+
+    total_count = len(manifest.items)
+    logger.info(
+        f"Loaded {total_count} manifest items; fitting on {len(train_files)} train images "
+        f"from {len(train_sources)} isolated sources; holding out {len(val_files)} validation images."
+    )
+    if len(train_files) < 20:
         logger.error(
-            f"Insufficient sample count ({total_count}). Reference fitting requires at least 20 natural images."
+            f"Insufficient training images ({len(train_files)}). Reference fitting requires at least 20."
         )
         sys.exit(1)
 
-    # Deterministic train/validation split
-    rng = np.random.default_rng(args.seed)
-    indices = np.arange(total_count)
-    rng.shuffle(indices)
-
-    train_size = int(np.floor(total_count * args.train_split_ratio))
-    train_indices = indices[:train_size]
-    val_indices = indices[train_size:]
-
-    train_files = [all_files[i] for i in train_indices]
-    val_files = [all_files[i] for i in val_indices]
-    logger.info(f"Partitioned dataset: {len(train_files)} training samples, {len(val_files)} validation samples.")
+    try:
+        ensure_output_paths_available(args.output_dir)
+    except FileExistsError as exc:
+        logger.error(str(exc))
+        sys.exit(1)
 
     extractor = ViTFeatureExtractor.get_instance()
 
@@ -138,8 +244,6 @@ def main():
     logger.info(f"Extracted feature matrix shape: {X_train_768.shape}")
 
     from sklearn.decomposition import PCA
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
 
     # Fit PCA for target dimensions d=4 and d=8
     for target_dim in (4, 8):
@@ -159,11 +263,15 @@ def main():
             "corpus_type": "empirical_natural_media",
             "is_synthetic": False,
             "dataset_provenance": args.dataset_provenance,
-            "total_images_in_dataset": total_count,
+            "total_manifest_items": total_count,
             "training_samples_fitted": len(train_files),
             "validation_samples_held_out": len(val_files),
+            "training_source_groups": len(train_sources),
+            "validation_source_groups": len(val_sources),
+            "test_source_groups": len(test_sources),
+            "dataset_manifest_sha256": manifest.manifest_sha256,
             "random_seed": args.seed,
-            "train_split_ratio": args.train_split_ratio,
+            "train_split_ratio": manifest.splits.train_ratio,
             "feature_extractor": "torchvision.models.vit_b_16 (weights=ViT_B_16_Weights.DEFAULT)",
             "input_dimension": 768,
             "target_dimension": target_dim,

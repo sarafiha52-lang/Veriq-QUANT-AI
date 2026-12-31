@@ -55,13 +55,13 @@ def generate_anti_leakage_splits(
     rng = random.Random(random_seed)
     rng.shuffle(unique_sources)
 
-    # Group sources by their primary label for balanced stratification
-    label_to_sources: Dict[str, List[str]] = defaultdict(list)
+    # Stratify by each source's complete label signature. A source may contain
+    # multiple media labels; assigning only its alphabetically first label would
+    # silently misrepresent the group and distort class-level split accounting.
+    label_to_sources: Dict[Tuple[str, ...], List[str]] = defaultdict(list)
     for src in unique_sources:
-        # Determine dominant label
-        labels = source_to_labels[src]
-        primary_label = sorted(list(labels))[0] if labels else "unknown"
-        label_to_sources[primary_label].append(src)
+        label_signature = tuple(sorted(source_to_labels[src])) or ("unknown",)
+        label_to_sources[label_signature].append(src)
 
     train_sources: Set[str] = set()
     val_sources: Set[str] = set()

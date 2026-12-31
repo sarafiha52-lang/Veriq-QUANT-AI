@@ -11,6 +11,7 @@ import numpy as np
 
 from backend.core.config import settings
 from backend.services.compression.pca_reducer import PCAReducer
+from backend.core.exceptions import CompressionError
 
 
 def test_pca_metadata_files_exist():
@@ -75,7 +76,7 @@ def test_pca_artifact_selection_is_explicit_by_corpus(tmp_path):
 def test_empirical_pca_never_falls_back_to_synthetic_metadata(tmp_path):
     reducer = PCAReducer(model_dir=tmp_path)
 
-    with pytest.raises(Exception, match="Natural-media PCA metadata missing"):
+    with pytest.raises(CompressionError, match="Natural-media PCA metadata missing"):
         reducer.load_metadata(
             target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
         )
@@ -91,7 +92,7 @@ def test_pca_provenance_mismatch_is_rejected(tmp_path):
         encoding="utf-8",
     )
 
-    with pytest.raises(Exception, match="PCA provenance mismatch"):
+    with pytest.raises(CompressionError, match="PCA provenance mismatch"):
         reducer.load_metadata(
             target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
         )

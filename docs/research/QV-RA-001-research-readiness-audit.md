@@ -107,3 +107,6 @@ These are code-level corrections, not empirical validation. The natural PCA fitt
 - The protocol specifies source-video group isolation, train-only PCA fitting, fixed external validation on Celeb-DF v2, identical model inputs/splits, reproducibility metadata, metrics, uncertainty reporting, and claim boundaries.
 
 These additions remain design/code-level preparation. They do not create empirical results, confer dataset access, or establish quantum advantage.
+
+
+- Natural-media PCA input files are now checked against the manifest's recorded file size and SHA-256 before feature extraction. Regression tests cover valid files, size/hash mismatches, and path traversal attempts. This strengthens input integrity but does not replace dataset license/access review or source-group validation.

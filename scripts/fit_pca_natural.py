@@ -58,7 +58,7 @@ def parse_args():
         "--train-split-ratio",
         type=float,
         default=0.8,
-        help="Fraction of reference samples allocated to the reference fitting split (default: 0.8).",
+        help="Deprecated; split membership is now taken exclusively from the source-isolated manifest.",
     )
     parser.add_argument(
         "--dataset-provenance",
@@ -108,7 +108,7 @@ def main():
     logger.info("Project Q-Veritas: Natural Image PCA Calibration Pipeline")
     logger.info(f"Dataset Provenance: {args.dataset_provenance}")
     logger.info(f"Data Source Directory: {args.data_dir}")
-    logger.info(f"Seed: {args.seed} | Train Split Ratio: {args.train_split_ratio}")
+    logger.info(f"Seed: {args.seed} | Split membership: verified dataset manifest")
     logger.info("=" * 60)
 
     if not args.data_dir.exists():
@@ -224,7 +224,7 @@ def main():
             "test_source_groups": len(test_sources),
             "dataset_manifest_sha256": manifest.manifest_sha256,
             "random_seed": args.seed,
-            "train_split_ratio": len(train_files) / max(1, len(train_files) + len(val_files)),
+            "train_split_ratio": manifest.splits.train_ratio,
             "feature_extractor": "torchvision.models.vit_b_16 (weights=ViT_B_16_Weights.DEFAULT)",
             "input_dimension": 768,
             "target_dimension": target_dim,

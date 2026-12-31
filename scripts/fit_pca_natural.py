@@ -102,6 +102,35 @@ def extract_features_from_files(
     return np.stack(feature_list, axis=0)
 
 
+def verify_manifest_image_file(item, candidate: Path, dataset_root: Path) -> None:
+    """Verify path containment, supported format, size, and SHA-256 against the manifest."""
+    resolved_root = dataset_root.resolve()
+    resolved_candidate = candidate.resolve()
+    try:
+        resolved_candidate.relative_to(resolved_root)
+    except ValueError as exc:
+        raise ValueError(
+            f"Manifest path escapes dataset root: {item.relative_path}"
+        ) from exc
+
+    if resolved_candidate.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+        raise ValueError(f"Manifest image has unsupported format: {resolved_candidate}")
+    if not resolved_candidate.is_file():
+        raise ValueError(f"Manifest image is missing: {resolved_candidate}")
+    if resolved_candidate.stat().st_size != item.file_size_bytes:
+        raise ValueError(
+            f"Manifest file-size mismatch for {item.item_id}: "
+            f"expected {item.file_size_bytes}, found {resolved_candidate.stat().st_size}"
+        )
+
+    digest = hashlib.sha256()
+    with resolved_candidate.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest().lower() != item.sha256.lower():
+        raise ValueError(f"Manifest SHA-256 mismatch for item {item.item_id}")
+
+
 def ensure_output_paths_available(output_dir: Path) -> None:
     """Fail closed rather than replacing any previously generated PCA artifact."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -178,14 +207,9 @@ def main():
             item = item_by_id[item_id]
             if item.media_type != "image":
                 continue
-            candidate = (args.data_dir / item.relative_path).resolve()
-            try:
-                candidate.relative_to(args.data_dir.resolve())
-            except ValueError:
-                raise ValueError(f"Manifest path escapes dataset root: {item.relative_path}")
-            if candidate.suffix.lower() not in (".png", ".jpg", ".jpeg") or not candidate.is_file():
-                raise ValueError(f"Manifest image is missing or has unsupported format: {candidate}")
-            paths.append(candidate)
+            candidate = args.data_dir / item.relative_path
+            verify_manifest_image_file(item, candidate, args.data_dir)
+            paths.append(candidate.resolve())
             source_ids.add(item.source_id)
         return paths, source_ids
 

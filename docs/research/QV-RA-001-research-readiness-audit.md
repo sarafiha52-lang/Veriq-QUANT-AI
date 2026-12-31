@@ -97,3 +97,13 @@ The following targeted corrections have been committed to this audit branch:
 - Group stratification now uses each source's complete label signature instead of silently assigning a multi-label source to its alphabetically first label. A regression test verifies mixed-label source isolation.
 
 These are code-level corrections, not empirical validation. The natural PCA fitting script now requires a manifest with verified, disjoint source-group train/validation/test IDs, fits only the training partition, verifies actual source disjointness and path containment, and refuses to silently skip unreadable images. This revised script has not yet been executed against an approved natural-media corpus. No FaceForensics++ or Celeb-DF v2 experiment has been run as part of this update.
+
+
+## Additional safeguards and protocol — 2026-12-31
+
+- The natural-media PCA fitting script now checks all four expected d=4/d=8 artifact and metadata paths before feature extraction. If any output already exists, it fails closed and instructs the operator to use a new versioned output directory; it does not overwrite prior artifacts.
+- Regression coverage was added for explicit synthetic-vs-empirical PCA artifact selection, missing empirical metadata, provenance mismatch, and the natural-PCA output preservation guard.
+- The preregistered-protocol draft `QV-EXP-001-preregistered-protocol.md` defines the primary task as binary authentic-vs-manipulated detection. AI-generated media is explicitly a separate exploratory task and is not silently mapped into the primary label space.
+- The protocol specifies source-video group isolation, train-only PCA fitting, fixed external validation on Celeb-DF v2, identical model inputs/splits, reproducibility metadata, metrics, uncertainty reporting, and claim boundaries.
+
+These additions remain design/code-level preparation. They do not create empirical results, confer dataset access, or establish quantum advantage.

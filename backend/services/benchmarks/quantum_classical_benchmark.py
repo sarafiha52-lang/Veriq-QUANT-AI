@@ -31,6 +31,23 @@ from backend.services.classifiers.image_classifier import ImageForensicsClassifi
 logger = get_logger("quantum_classical_benchmark")
 
 
+def statevector_qubit_marginals(statevector: np.ndarray, n_qubits: int) -> np.ndarray:
+    """Return P(qubit_i=1) for each Qiskit qubit using little-endian basis indexing."""
+    amplitudes = np.asarray(statevector, dtype=np.complex128).reshape(-1)
+    expected_states = 1 << n_qubits
+    if amplitudes.size != expected_states:
+        raise ValueError(
+            f"Statevector length must be 2**{n_qubits} ({expected_states}), "
+            f"got {amplitudes.size}."
+        )
+    probabilities = np.abs(amplitudes) ** 2
+    indices = np.arange(expected_states)
+    return np.asarray(
+        [probabilities[((indices >> qubit) & 1) == 1].sum() for qubit in range(n_qubits)],
+        dtype=np.float64,
+    )
+
+
 class QuantumClassicalBenchmark:
     """
     Executes controlled, reproducible head-to-head experiments between classical
@@ -63,8 +80,19 @@ class QuantumClassicalBenchmark:
         X_train_t = torch.from_numpy(X_train_768).float()
         X_test_t = torch.from_numpy(X_test_768).float()
 
-        comp_train, _ = self.pca_reducer.compress(X_train_t, target_dim=self.target_dim)
-        comp_test, _ = self.pca_reducer.compress(X_test_t, target_dim=self.target_dim)
+        # Synthetic calibration is valid only for the synthetic benchmark.
+        # Every other dataset must use explicitly provenance-checked empirical PCA.
+        corpus_type = (
+            "synthetic_calibration"
+            if manifest.dataset_name == "qv_synthetic_benchmark"
+            else "empirical_natural_media"
+        )
+        comp_train, _ = self.pca_reducer.compress(
+            X_train_t, target_dim=self.target_dim, corpus_type=corpus_type
+        )
+        comp_test, _ = self.pca_reducer.compress(
+            X_test_t, target_dim=self.target_dim, corpus_type=corpus_type
+        )
 
         X_train_latent = comp_train.numpy()
         X_test_latent = comp_test.numpy()
@@ -268,9 +296,7 @@ class QuantumClassicalBenchmark:
             qc = build_circuit(x)
             result = self.aer_sim.run(qc).result()
             sv = result.get_statevector()
-            probs = np.abs(sv.data) ** 2
-            # Sum probability marginals for first n_qubits
-            qiskit_train_feats.append(probs[:n_qubits])
+            qiskit_train_feats.append(statevector_qubit_marginals(sv.data, n_qubits))
         qiskit_train_feats = np.array(qiskit_train_feats)
 
         readout = LogisticRegression(max_iter=300, random_state=42)
@@ -283,8 +309,7 @@ class QuantumClassicalBenchmark:
             qc = build_circuit(x)
             result = self.aer_sim.run(qc).result()
             sv = result.get_statevector()
-            probs = np.abs(sv.data) ** 2
-            qiskit_test_feats.append(probs[:n_qubits])
+            qiskit_test_feats.append(statevector_qubit_marginals(sv.data, n_qubits))
         qiskit_test_feats = np.array(qiskit_test_feats)
         preds_qiskit = readout.predict(qiskit_test_feats)
         inf_latency_qiskit = ((time.perf_counter() - t_inf0) * 1000.0) / max(1, len(X_test))
@@ -335,14 +360,21 @@ class QuantumClassicalBenchmark:
         weight_shape = qml.StronglyEntanglingLayers.shape(n_layers=n_layers, n_wires=n_qubits)
         weight_shapes = {"weights": weight_shape}
         qlayer = qml.qnn.TorchLayer(vqc_circuit, weight_shapes)
-        model = torch.nn.Sequential(qlayer, torch.nn.Linear(n_qubits, 3))
+        classes = np.unique(y_train)
+        if classes.size < 2:
+            raise ValueError("Trainable VQC requires at least two classes in y_train.")
+        if not np.isin(y_test, classes).all():
+            raise ValueError("y_test contains labels absent from y_train.")
+        class_to_index = {label: index for index, label in enumerate(classes.tolist())}
+        y_train_encoded = np.asarray([class_to_index[label] for label in y_train], dtype=np.int64)
+        model = torch.nn.Sequential(qlayer, torch.nn.Linear(n_qubits, int(classes.size)))
 
         optimizer = torch.optim.Adam(model.parameters(), lr=lr)
         criterion = torch.nn.CrossEntropyLoss()
 
         scaler = StandardScaler()
         X_tr_s = torch.from_numpy(scaler.fit_transform(X_train)).float()
-        y_tr_t = torch.from_numpy(y_train).long()
+        y_tr_t = torch.from_numpy(y_train_encoded).long()
         X_te_s = torch.from_numpy(scaler.transform(X_test)).float()
 
         # Cache initial parameters to verify non-zero parameter delta
@@ -361,7 +393,9 @@ class QuantumClassicalBenchmark:
             for p in model.parameters():
                 if p.grad is not None:
                     if not torch.isfinite(p.grad).all():
-                        logger.warning("Encountered non-finite gradient during parameter-shift backward pass.")
+                        raise FloatingPointError(
+                            "Non-finite gradient encountered during parameter-shift backward pass."
+                        )
 
             optimizer.step()
             loss_history.append(round(float(loss.item()), 4))
@@ -377,10 +411,11 @@ class QuantumClassicalBenchmark:
         model.eval()
         with torch.no_grad():
             preds_logits = model(X_te_s)
-            preds = torch.argmax(preds_logits, dim=-1).cpu().numpy()
+            predicted_indices = torch.argmax(preds_logits, dim=-1).cpu().numpy()
+        preds = classes[predicted_indices]
         inf_latency = ((time.perf_counter() - t_inf0) * 1000.0) / max(1, len(X_test))
 
-        param_count = int(np.prod(weight_shape) + 3 * n_qubits + 3)
+        param_count = int(np.prod(weight_shape) + int(classes.size) * n_qubits + int(classes.size))
 
         return ModelBenchmarkResult(
             model_name=f"PennyLane_Trainable_VQC_ParameterShift (d={n_qubits} qubits)",
@@ -446,7 +481,7 @@ class QuantumClassicalBenchmark:
         overhead_ratio = round(float(mean_quantum_lat / max(1e-4, min_classical_lat)), 2)
 
         conclusions = (
-            f"Evaluated 5 distinct paradigms on identical {len(X_train)}-train / {len(X_test)}-test splits. "
+            f"Evaluated {len(results)} model configurations on identical {len(X_train)}-train / {len(X_test)}-test splits. "
             f"Classical baseline achieved {classical_acc:.2%} top accuracy at {min_classical_lat:.2f}ms latency. "
             f"Quantum simulators achieved {quantum_acc:.2%} top accuracy at {mean_quantum_lat:.2f}ms latency "
             f"({overhead_ratio}x simulation overhead). Findings confirm that quantum simulation on classical CPU "

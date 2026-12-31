@@ -139,3 +139,37 @@ def test_public_benchmark_registry():
         assert "citation" in meta
         assert "classes" in meta
         assert "license" in meta
+
+
+
+def test_anti_leakage_split_preserves_mixed_label_source_groups():
+    items = []
+    for source_index in range(6):
+        source_id = f"mixed_source_{source_index}"
+        labels = ("authentic", "manipulated") if source_index < 3 else ("ai_generated",)
+        for item_index, label in enumerate(labels):
+            items.append(
+                DatasetItem(
+                    item_id=f"{source_id}_{item_index}",
+                    relative_path=f"{label}/{source_id}/{item_index}.png",
+                    media_type="image",
+                    label=label,
+                    source_id=source_id,
+                    sha256=(f"{source_id}_{item_index}".encode().hex() * 4)[:64].ljust(64, "0"),
+                    file_size_bytes=100,
+                    dimensions=[224, 224],
+                )
+            )
+
+    splits = generate_anti_leakage_splits(items, 0.5, 0.25, 0.25, random_seed=11)
+    assert splits.leakage_check_passed is True
+    source_sets = [
+        set(splits.isolated_source_ids_train),
+        set(splits.isolated_source_ids_val),
+        set(splits.isolated_source_ids_test),
+    ]
+    assert not (source_sets[0] & source_sets[1])
+    assert not (source_sets[0] & source_sets[2])
+    assert not (source_sets[1] & source_sets[2])
+    assigned = set(splits.train_ids + splits.val_ids + splits.test_ids)
+    assert assigned == {item.item_id for item in items}

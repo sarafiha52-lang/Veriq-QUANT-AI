@@ -83,7 +83,7 @@ This document is based on static source inspection. It does not assert that Face
 
 ## Next implementation phase
 
-Create a versioned branch with tests for PCA corpus selection, Qiskit marginal extraction, dynamic class count, and group-level PCA partitioning. Review and merge those changes only after the regression tests pass.
+Review CI results for the current branch, add direct regression coverage for the manifest-driven natural PCA fitting workflow and PCA corpus selection, then run the tests before considering merge. Empirical FaceForensics++ and Celeb-DF v2 validation remains a separate data-and-compute-gated phase.
 
 
 ## Implementation update — 2026-12-31
@@ -96,4 +96,4 @@ The following targeted corrections have been committed to this audit branch:
 - Benchmark conclusions report the actual number of evaluated model configurations rather than a fixed count.
 - Group stratification now uses each source's complete label signature instead of silently assigning a multi-label source to its alphabetically first label. A regression test verifies mixed-label source isolation.
 
-These are code-level corrections, not empirical validation. The natural PCA fitting script still needs a manifest-driven, source-group-aware fitting workflow before empirical PCA calibration can be considered leakage-controlled. No FaceForensics++ or Celeb-DF v2 experiment has been run as part of this update.
+These are code-level corrections, not empirical validation. The natural PCA fitting script now requires a manifest with verified, disjoint source-group train/validation/test IDs, fits only the training partition, verifies actual source disjointness and path containment, and refuses to silently skip unreadable images. This revised script has not yet been executed against an approved natural-media corpus. No FaceForensics++ or Celeb-DF v2 experiment has been run as part of this update.

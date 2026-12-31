@@ -55,3 +55,43 @@ def test_compression_includes_provenance_metadata():
     _, meta = reducer.compress(dummy_features, target_dim=4)
     assert meta["corpus_type"] == "synthetic_calibration"
     assert "scientific_disclaimer" in meta or "provenance_disclaimer" in meta
+
+
+def test_pca_artifact_selection_is_explicit_by_corpus(tmp_path):
+    reducer = PCAReducer(model_dir=tmp_path)
+
+    synthetic = reducer.get_artifact_path(
+        target_dim=4, input_dim=768, corpus_type="synthetic_calibration"
+    )
+    empirical = reducer.get_artifact_path(
+        target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
+    )
+
+    assert synthetic.name == "pca_vit_d4.joblib"
+    assert empirical.name == "pca_natural_vit_d4.joblib"
+    assert synthetic != empirical
+
+
+def test_empirical_pca_never_falls_back_to_synthetic_metadata(tmp_path):
+    reducer = PCAReducer(model_dir=tmp_path)
+
+    with pytest.raises(Exception, match="Natural-media PCA metadata missing"):
+        reducer.load_metadata(
+            target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
+        )
+
+
+def test_pca_provenance_mismatch_is_rejected(tmp_path):
+    reducer = PCAReducer(model_dir=tmp_path)
+    metadata_path = reducer.get_artifact_path(
+        target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
+    ).with_suffix(".meta.json")
+    metadata_path.write_text(
+        json.dumps({"corpus_type": "synthetic_calibration", "is_synthetic": True}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(Exception, match="PCA provenance mismatch"):
+        reducer.load_metadata(
+            target_dim=4, input_dim=768, corpus_type="empirical_natural_media"
+        )

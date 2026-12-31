@@ -106,3 +106,17 @@ def test_trainable_vqc_supports_binary_labels():
     )
     assert result.model_family == "quantum_trainable_vqc"
     assert 0.0 <= result.test_accuracy <= 1.0
+
+
+
+def test_trainable_vqc_rejects_test_label_missing_from_training():
+    benchmark = QuantumClassicalBenchmark(target_dim=4)
+    X_train = np.zeros((4, 4), dtype=np.float32)
+    y_train = np.array([0, 1, 0, 1])
+    X_test = np.zeros((1, 4), dtype=np.float32)
+    y_test = np.array([2])
+
+    with pytest.raises(ValueError, match="absent from y_train"):
+        benchmark.benchmark_trainable_vqc(
+            X_train, y_train, X_test, y_test, epochs=1
+        )

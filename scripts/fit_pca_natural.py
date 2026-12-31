@@ -102,6 +102,25 @@ def extract_features_from_files(
     return np.stack(feature_list, axis=0)
 
 
+def ensure_output_paths_available(output_dir: Path) -> None:
+    """Fail closed rather than replacing any previously generated PCA artifact."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    expected_paths = [
+        output_dir / f"pca_natural_vit_d{dim}.joblib"
+        for dim in (4, 8)
+    ] + [
+        output_dir / f"pca_natural_vit_d{dim}.meta.json"
+        for dim in (4, 8)
+    ]
+    existing = [path for path in expected_paths if path.exists()]
+    if existing:
+        names = ", ".join(path.name for path in existing)
+        raise FileExistsError(
+            "Refusing to overwrite existing natural PCA outputs: "
+            f"{names}. Choose a new --output-dir to preserve prior artifacts."
+        )
+
+
 def main():
     args = parse_args()
     logger.info("=" * 60)
@@ -188,6 +207,12 @@ def main():
         )
         sys.exit(1)
 
+    try:
+        ensure_output_paths_available(args.output_dir)
+    except FileExistsError as exc:
+        logger.error(str(exc))
+        sys.exit(1)
+
     extractor = ViTFeatureExtractor.get_instance()
 
     logger.info("Extracting ViT-B/16 representations for training split...")
@@ -195,8 +220,6 @@ def main():
     logger.info(f"Extracted feature matrix shape: {X_train_768.shape}")
 
     from sklearn.decomposition import PCA
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
 
     # Fit PCA for target dimensions d=4 and d=8
     for target_dim in (4, 8):

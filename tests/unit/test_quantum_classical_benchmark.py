@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 import numpy as np
 
-from backend.services.benchmarks.quantum_classical_benchmark import QuantumClassicalBenchmark
+from backend.services.benchmarks.quantum_classical_benchmark import (
+    QuantumClassicalBenchmark,
+    statevector_qubit_marginals,
+)
 from backend.services.dataset.dataset_manager import DatasetManager
 
 
@@ -74,3 +77,32 @@ def test_comparative_benchmark_report_on_identical_splits():
     assert "quantum simulation on classical cpu" in report.scientific_conclusions.lower()
     assert "quantum computational advantage" in report.quantum_limitations.lower()
     assert "not demonstrate quantum computational advantage" in report.quantum_limitations.lower()
+
+
+
+def test_qiskit_statevector_features_are_qubit_marginals():
+    # Qiskit basis-state indices are little-endian: index 1 is |q1 q0> = |01>.
+    state = np.zeros(4, dtype=np.complex128)
+    state[1] = 1.0
+    marginals = statevector_qubit_marginals(state, n_qubits=2)
+    np.testing.assert_allclose(marginals, [1.0, 0.0])
+
+    bell_state = np.array([1.0, 0.0, 0.0, 1.0], dtype=np.complex128) / np.sqrt(2.0)
+    np.testing.assert_allclose(
+        statevector_qubit_marginals(bell_state, n_qubits=2), [0.5, 0.5]
+    )
+
+
+def test_trainable_vqc_supports_binary_labels():
+    benchmark = QuantumClassicalBenchmark(target_dim=4)
+    rng = np.random.RandomState(7)
+    X_train = rng.normal(size=(6, 4))
+    y_train = np.array([10, 20, 10, 20, 10, 20])
+    X_test = rng.normal(size=(2, 4))
+    y_test = np.array([10, 20])
+
+    result = benchmark.benchmark_trainable_vqc(
+        X_train, y_train, X_test, y_test, epochs=1, seed=7
+    )
+    assert result.model_family == "quantum_trainable_vqc"
+    assert 0.0 <= result.test_accuracy <= 1.0
